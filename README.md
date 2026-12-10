@@ -1,49 +1,89 @@
 # Dashboard Kendaraan MCS & PJR
 
-Dashboard sewa kendaraan operasional (MCS & PJR) yang datanya diimpor dari file Excel
-"DATA KR MCS dan PJR.xlsx". Aplikasi dibangun menjadi **satu file `dashboard.html`**
-yang berjalan **offline** di Chrome/Edge: tidak perlu install, tidak perlu hak admin,
-dan data Excel tidak pernah keluar dari komputer.
+Dashboard sewa kendaraan operasional **MCS** (Mobile Customer Service) dan **PJR** (Patroli Jalan Raya)
+per ruas tol, dengan data dari file Excel "DATA KR MCS dan PJR.xlsx".
 
-## Cara pakai & berbagi
-**Online:** buka **https://syahrulrama24.github.io/dashboard-app/**, klik **Impor Excel**, pilih file Excel.
-Link ini bisa dibagikan ke siapa saja. Yang dipublikasikan hanya aplikasinya: file Excel tidak pernah
-diunggah, jadi setiap orang perlu mengimpor file Excel miliknya sendiri. Data tersimpan di browser masing-masing.
-Halaman diperbarui otomatis setiap ada perubahan yang di-merge ke `main`.
+- Berjalan **di browser** (Chrome/Edge), tanpa install dan tanpa hak admin.
+- File Excel **dibaca di komputer Anda sendiri** dan tidak pernah diunggah ke mana pun.
+- Hanya sheet **DB Pivot** yang dibaca. Isi sheet lain, termasuk "GPS DASHCAM", tidak diproses dan tidak disimpan.
 
-**Offline:** unduh `dashboard.html` (tab *Actions* → workflow *Build dashboard.html* terbaru → artifact
-`dashboard-html`), klik dua kali, lalu **Impor Excel**.
+![Ringkasan Armada (data contoh)](docs/ringkasan-armada.png)
 
-> Hanya sheet **DB Pivot** yang dibaca. Isi sheet lain, termasuk "GPS DASHCAM", tidak diproses dan tidak disimpan.
+## Cara membuka
 
-Setelah impor, data disimpan di browser (IndexedDB) sehingga tetap ada saat dashboard dibuka lagi.
-Tombol **Laporan data** menampilkan temuan kualitas data (baris dilewati, penyedia digabung, isi NO POL
-yang sama, nilai gagal dibaca, sisa bulan berbeda). **Hapus data** menghapus data dari browser.
+| Cara | Langkah |
+|---|---|
+| **Online** | Buka **https://syahrulrama24.github.io/dashboard-app/** |
+| **Offline** | Buka halaman [Releases](https://github.com/syahrulRama24/dashboard-app/releases), unduh `dashboard.html` dari rilis terbaru, lalu klik dua kali file tersebut. Bisa dibagikan lewat email/WA/flashdisk. |
 
-## Halaman
-Ringkasan Armada · Biaya Sewa · Jadwal Kontrak Berakhir · Progres Pengadaan (PR/PO/GR/Tagihan) · Detail Unit
+Lalu klik **Impor Excel** dan pilih file Excel. Data tersimpan di browser itu, jadi saat dashboard dibuka lagi
+data terakhir langsung tampil. Setiap orang yang membuka link/file perlu mengimpor Excel-nya sendiri.
 
-## Pengembangan
+## Update data bulanan
+1. Perbarui file Excel seperti biasa (struktur sheet DB Pivot jangan diubah: header tetap di baris 8).
+2. Buka dashboard, klik **Impor Excel**, pilih file terbaru. Data lama otomatis diganti.
+3. Cek **Laporan data** untuk melihat apakah ada isian yang perlu dikoreksi.
+
+## Isi halaman
+| Halaman | Isi |
+|---|---|
+| **Ringkasan Armada** | Total unit, MCS/PJR, jumlah ruas & penyedia; grafik unit per penyedia, per tahun kendaraan, per ruas; tabel per ruas. |
+| **Biaya Sewa** | Biaya sewa per bulan (harga satuan × unit), rata-rata harga, nilai kontrak & tagihan per bulan, biaya per penyedia/ruas, sebaran harga, harga vs HPS. |
+| **Jadwal Kontrak Berakhir** | Jumlah unit yang kontraknya berakhir ≤ 3/6/12 bulan, timeline akhir kontrak, daftar kontrak dengan status. |
+| **Progres Pengadaan** | Per bulan: berapa unit sudah PR, PO, GR, dan ditagih; progres per bulan; ruas yang tertinggal; daftar unit yang belum sampai GR. |
+| **Detail Unit** | Tabel semua unit (cari, urutkan, ekspor). Klik baris untuk detail + riwayat 12 bulan + nomor baris di Excel. |
+
+**Filter** di atas halaman (Jenis, Ruas, Penyedia, Tahun) berlaku di semua halaman. Klik bar di grafik juga memfilter.
+Semua tabel bisa diekspor ke **CSV** (langsung terbuka rapi di Excel).
+
+### Arti angka & status
+- **Sisa bulan** memakai rumus yang sama dengan Excel: `INT((Akhir kontrak − hari ini) / 30)`. Negatif = sudah berakhir.
+- **Status pengadaan** per unit per bulan, dari kolom yang terisi: *Belum PR* → *PR* → *PO* → *GR* → *Tertagih*.
+  Bulan tanpa NILAI KONTRAK dianggap tidak aktif dan tidak dihitung.
+- **NO POL** ditampilkan apa adanya (teks bebas).
+
+## Laporan data
+Setelah impor, panel **Laporan data** menampilkan temuan yang perlu dicek di Excel:
+baris yang dilewati (slot kosong, legenda), nama penyedia yang digabung (beda huruf besar/kecil),
+isi NO POL yang sama di beberapa unit, nilai rupiah yang gagal dibaca, dan **tagihan janggal**
+(nilai > 10× harga satuan, biasanya nomor dokumen yang terisi di kolom TAGIHAN; tidak ikut dijumlahkan).
+
+![Laporan data (data contoh)](docs/laporan-data.png)
+
+## Tanya jawab
+- **Dashboard kosong setelah dibuka di komputer lain?** Data disimpan per browser. Impor Excel sekali di browser tersebut.
+- **Muncul pesan "format data tersimpan berubah"?** Aplikasi baru diperbarui. Klik Impor Excel sekali lagi.
+- **Muncul pesan "Sheet DB Pivot tidak ditemukan" / "baris 8"?** Pastikan file yang dipilih benar dan header tabel DB Pivot tetap di baris 8.
+- **Ingin menghapus data dari browser?** Klik **Hapus data**.
+
+---
+
+## Untuk pengembang
 Butuh Node.js 22.
 
 ```bash
 npm install
-npm run dev      # mode pengembangan di http://localhost:5173
-npm test         # unit test (Vitest)
-npm run build    # hasil: dist/index.html (satu file)
+npm run dev        # mode pengembangan di http://localhost:5173
+npm test           # unit test (Vitest)
+npm run build      # hasil: dist/index.html (satu file)
+npm run e2e        # uji end-to-end (Playwright) terhadap dist/index.html; jalankan build dulu
 ```
 
-Teknologi: React + TypeScript + Vite, ECharts (grafik), TanStack Table (tabel),
+Teknologi: React + TypeScript + Vite, read-excel-file (baca Excel), ECharts (grafik), TanStack Table (tabel),
 vite-plugin-singlefile (gabung jadi satu HTML).
 
-Struktur:
 ```
 src/import/      baca Excel → data bersih (sheet DB Pivot, header baris 8)
-src/model/       tipe data (Unit, ProgresBulanan, LaporanKualitas)
+src/model/       tipe data (Unit, ProgresBulanan, LaporanKualitas, VERSI_SKEMA)
+src/analytics/   perhitungan ringkasan, biaya, kontrak, pengadaan
 src/store/       data aktif, filter global, simpan ke IndexedDB
-src/components/  komponen UI bersama
+src/components/  komponen UI bersama (grafik, filter, tabel)
 src/pages/       5 halaman dashboard
 tests/           unit test; tests/fixtures berisi Excel contoh PALSU (buat ulang: python3 tests/fixtures/buat_contoh.py)
+e2e/             uji end-to-end Playwright
 ```
 
-**Jangan commit file Excel asli** (`*.xlsx` sudah di-.gitignore). Test memakai data contoh anonim.
+**Rilis:** buat rilis baru di halaman Releases (tag mis. `v1.1.0`); workflow otomatis melampirkan `dashboard.html`.
+Setiap merge ke `main` otomatis memperbarui GitHub Pages. Naikkan `VERSI_SKEMA` di `src/model/types.ts` bila bentuk data berubah.
+
+**Jangan commit file Excel asli** (`*.xlsx` sudah di-.gitignore, kecuali data contoh di `tests/fixtures`).

@@ -8,3 +8,5 @@ dist/
 *.csv
 !tests/fixtures/**
 .DS_Store
+test-results/
+playwright-report/

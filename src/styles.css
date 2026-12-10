@@ -4,7 +4,7 @@
   background: #f5f6f8;
 }
 body { margin: 0; }
-.topbar { display: flex; align-items: center; justify-content: space-between; padding: 12px 24px; background: #fff; border-bottom: 1px solid #e5e7eb; }
+.topbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; padding: 12px 24px; background: #fff; border-bottom: 1px solid #e5e7eb; }
 .topbar h1 { font-size: 18px; margin: 0; white-space: nowrap; margin-right: 16px; }
 button { font: inherit; cursor: pointer; border: 1px solid #d1d5db; background: #fff; border-radius: 6px; padding: 6px 12px; }
 
@@ -92,3 +92,4 @@ button:disabled { opacity: .5; cursor: default; }
 .detail-dl dd { margin: 2px 0 0; font-size: 14px; }
 .kecil-tabel { font-size: 13px; }
 .tanpa-wrap td { white-space: nowrap; }
+.footer { text-align: center; color: #9ca3af; font-size: 12px; padding: 16px 24px 24px; }

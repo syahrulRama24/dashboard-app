@@ -19,8 +19,17 @@ export default function App() {
   const Halaman = HALAMAN.find((h) => h.id === aktif)!.komponen;
 
   useEffect(() => {
-    muatData().then(setData).catch(() => setPesan('Data tersimpan tidak bisa dimuat. Silakan impor ulang.'));
+    muatData()
+      .then(({ data, usang }) => {
+        setData(data);
+        if (usang) setPesan('Aplikasi sudah diperbarui dan format data tersimpan berubah. Silakan klik Impor Excel sekali lagi.');
+      })
+      .catch(() => setPesan('Data tersimpan tidak bisa dimuat. Silakan impor ulang.'));
   }, []);
+
+  useEffect(() => {
+    document.title = `${HALAMAN.find((h) => h.id === aktif)!.judul} · Dashboard Kendaraan MCS & PJR`;
+  }, [aktif]);
 
   async function onPilihFile(file: File | undefined) {
     if (!file) return;
@@ -88,6 +97,9 @@ export default function App() {
         {!data && <div className="notice info">Belum ada data. Klik <b>Impor Excel</b> lalu pilih file "DATA KR MCS dan PJR.xlsx".</div>}
         <Halaman />
       </main>
+      <footer className="footer">
+        Dashboard Kendaraan MCS &amp; PJR · versi {__VERSI__} · build {__TANGGAL_BUILD__} · data diproses di browser ini dan tidak dikirim ke mana pun
+      </footer>
     </div>
     </DataProvider>
   );
