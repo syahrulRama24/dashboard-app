@@ -67,3 +67,28 @@ button.link { border: none; background: none; color: #1d4ed8; padding: 6px 4px; 
 .tinggi-terbatas { max-height: 440px; }
 .tinggi-terbatas thead th { position: sticky; top: 0; background: #fff; }
 .kartu-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pilih-bulan { display: inline-flex; align-items: center; gap: 6px; }
+.pilih-bulan select { font: inherit; padding: 6px 8px; border: 1px solid #d1d5db; border-radius: 6px; background: #fff; }
+.status-kotak { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
+.funnel { display: flex; flex-direction: column; gap: 14px; margin-top: 12px; }
+.funnel-baris { display: grid; grid-template-columns: 110px 1fr 110px; align-items: center; gap: 10px; }
+.funnel-label { font-size: 14px; color: #374151; }
+.funnel-jalur { background: #f3f4f6; border-radius: 4px; height: 22px; overflow: hidden; }
+.funnel-isi { height: 100%; border-radius: 0 4px 4px 0; }
+.funnel-nilai { font-variant-numeric: tabular-nums; font-size: 14px; text-align: right; }
+.aksi.kiri { justify-content: flex-start; }
+input.cari { font: inherit; padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 6px; width: 340px; max-width: 100%; }
+.baris-klik { cursor: pointer; }
+.baris-klik:hover td { background: #f8fafc; }
+.paginasi { display: flex; align-items: center; gap: 10px; justify-content: flex-end; margin-top: 10px; font-size: 14px; }
+.paginasi select { font: inherit; padding: 4px 6px; border: 1px solid #d1d5db; border-radius: 6px; }
+button:disabled { opacity: .5; cursor: default; }
+.panel-latar { position: fixed; inset: 0; background: rgba(15,23,42,.35); display: flex; justify-content: flex-end; z-index: 50; }
+.panel { background: #fff; width: min(720px, 100%); height: 100%; overflow: auto; padding: 20px 24px; box-shadow: -8px 0 24px rgba(0,0,0,.12); }
+.panel h3 { margin: 0; }
+.panel h4 { margin: 20px 0 8px; }
+.detail-dl { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 24px; margin: 16px 0 0; }
+.detail-dl dt { color: #6b7280; font-size: 12px; }
+.detail-dl dd { margin: 2px 0 0; font-size: 14px; }
+.kecil-tabel { font-size: 13px; }
+.tanpa-wrap td { white-space: nowrap; }
