@@ -6,7 +6,6 @@ import {
   jenisKendaraan,
   kunciPenyedia,
   nomorDokumen,
-  normalisasiNoPol,
   parseRupiah,
   parseSisaBulan,
   tanggal,
@@ -108,7 +107,6 @@ export function mapDbPivot(rows: SheetRows, namaFile: string, hariIni = new Date
     noPolDuplikat: [],
     nilaiGagalDibaca: [],
     unitTanpaPenyedia: [],
-    labelNoPol: [],
     sisaBulanBerbeda: [],
   };
   const units: Unit[] = [];
@@ -147,8 +145,8 @@ export function mapDbPivot(rows: SheetRows, namaFile: string, hariIni = new Date
       kualitas.sisaBulanBerbeda.push({ baris, excel: sisaExcel, dihitung: sisaHitung });
     }
 
-    const { noPol, label } = normalisasiNoPol(sel(r, inti.noPol));
-    if (label) kualitas.labelNoPol.push({ baris, nilai: label });
+    // NO POL disimpan apa adanya (teks bebas, tanpa validasi format).
+    const noPol = teks(sel(r, inti.noPol));
 
     const penyediaAsli = teks(sel(r, inti.penyedia)) ?? '';
     if (!penyediaAsli) kualitas.unitTanpaPenyedia.push(baris);
@@ -188,7 +186,7 @@ export function mapDbPivot(rows: SheetRows, namaFile: string, hariIni = new Date
       persenHps: persen !== null && !Number.isNaN(persen) ? persen : null,
       progres,
       bebanPerRuas: uang('Beban per Ruas', sel(r, ekor.beban)),
-      keterangan: [teks(sel(r, ekor.keterangan)), label ? `Label di kolom NO POL: ${label}` : null].filter(Boolean).join(' · ') || null,
+      keterangan: teks(sel(r, ekor.keterangan)),
       status: teks(sel(r, ekor.status)),
     });
   }

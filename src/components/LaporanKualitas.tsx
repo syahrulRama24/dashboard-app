@@ -37,10 +37,7 @@ export default function LaporanKualitas({ data, onTutup }: Props) {
       <Bagian judul="Unit tanpa penyedia jasa" jumlah={k.unitTanpaPenyedia.length}>
         <p>Baris {k.unitTanpaPenyedia.join(', ')}</p>
       </Bagian>
-      <Bagian judul="Isi kolom NO POL tidak standar (no pol diambil bila ada)" jumlah={k.labelNoPol.length}>
-        <ul>{k.labelNoPol.map((l) => <li key={l.baris}>Baris {l.baris}: "{l.nilai}"</li>)}</ul>
-      </Bagian>
-      <Bagian judul="No pol duplikat" jumlah={k.noPolDuplikat.length}>
+      <Bagian judul="Isi NO POL yang sama di lebih dari satu unit" jumlah={k.noPolDuplikat.length}>
         <p>{k.noPolDuplikat.join(', ')}</p>
       </Bagian>
       <Bagian judul="Nilai rupiah/angka gagal dibaca" jumlah={k.nilaiGagalDibaca.length}>

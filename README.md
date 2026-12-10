@@ -12,8 +12,8 @@ dan data Excel tidak pernah keluar dari komputer.
 > Hanya sheet **DB Pivot** yang dibaca. Isi sheet lain, termasuk "GPS DASHCAM", tidak diproses dan tidak disimpan.
 
 Setelah impor, data disimpan di browser (IndexedDB) sehingga tetap ada saat dashboard dibuka lagi.
-Tombol **Laporan data** menampilkan temuan kualitas data (baris dilewati, penyedia digabung, no pol
-duplikat/tidak standar, nilai gagal dibaca, sisa bulan berbeda). **Hapus data** menghapus data dari browser.
+Tombol **Laporan data** menampilkan temuan kualitas data (baris dilewati, penyedia digabung, isi NO POL
+yang sama, nilai gagal dibaca, sisa bulan berbeda). **Hapus data** menghapus data dari browser.
 
 ## Halaman
 Ringkasan Armada · Biaya Sewa · Jadwal Kontrak Berakhir · Progres Pengadaan (PR/PO/GR/Tagihan) · Detail Unit

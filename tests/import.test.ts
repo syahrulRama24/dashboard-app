@@ -40,8 +40,7 @@ describe('impor sheet DB Pivot (data contoh palsu)', async () => {
 
   it('mencatat masalah kualitas data', () => {
     expect(d.kualitas.noPolDuplikat).toEqual(['B 1234 ABC']);
-    expect(d.kualitas.labelNoPol.map((l) => l.nilai)).toEqual(['1225201-B 1424 AZQ', 'PJR Jatim']);
-    expect(d.units[1].noPol).toBe('B 1424 AZQ');
+    expect(d.units.map((u) => u.noPol)).toEqual(['B 1234 ABC', '1225201-B 1424 AZQ', 'PJR Jatim', 'B 1234 ABC']);
     expect(d.kualitas.nilaiGagalDibaca).toEqual([{ baris: 11, kolom: 'Harga Satuan Kontrak', nilai: 'Rp abc' }]);
     expect(d.kualitas.sisaBulanBerbeda).toEqual([{ baris: 11, excel: 30, dihitung: 29 }]);
   });

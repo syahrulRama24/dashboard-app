@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bulanPenuh, jenisKendaraan, kunciPenyedia, normalisasiNoPol, parseRupiah, parseSisaBulan } from '../src/import/cleaners';
+import { bulanPenuh, jenisKendaraan, kunciPenyedia, parseRupiah, parseSisaBulan } from '../src/import/cleaners';
 
 describe('parseRupiah', () => {
   it.each([
@@ -38,17 +38,4 @@ it('jenisKendaraan', () => {
 it('kunciPenyedia menyamakan huruf besar/kecil dan spasi', () => {
   expect(kunciPenyedia('PT pesona Lintang  Kemukus')).toBe(kunciPenyedia('PT Pesona Lintang Kemukus'));
   expect(kunciPenyedia('PT. Pulo Airbiru')).toBe(kunciPenyedia('PT Pulo Airbiru'));
-});
-
-describe('normalisasiNoPol', () => {
-  it.each([
-    ['B 1447 UAJ', 'B 1447 UAJ', null],
-    ['b1447uaj', 'B 1447 UAJ', null],
-    ['1225201-B 1424 AZQ', 'B 1424 AZQ', '1225201-B 1424 AZQ'],
-    ['1225205 - B 1433 AZQ', 'B 1433 AZQ', '1225205 - B 1433 AZQ'],
-    ['PJR Jateng VII', null, 'PJR Jateng VII'],
-    ['PJR Jatim 409', null, 'PJR Jatim 409'],
-    ['12734-VII', null, '12734-VII'],
-    [null, null, null],
-  ])('%j', (input, noPol, label) => expect(normalisasiNoPol(input)).toEqual({ noPol, label }));
 });

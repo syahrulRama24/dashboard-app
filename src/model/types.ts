@@ -36,6 +36,7 @@ export interface Unit {
   tipeKendaraan: string;
   tahunKendaraan: number | null;
   hargaSatuan: number | null;
+  /** Teks bebas sesuai isi kolom NO POL. */
   noPol: string | null;
   noLambung: string | null;
   hps: number | null;
@@ -55,8 +56,6 @@ export interface LaporanKualitas {
   nilaiGagalDibaca: { baris: number; kolom: string; nilai: string }[];
   /** Nomor baris Excel unit yang kolom PENYEDIA JASA-nya kosong. */
   unitTanpaPenyedia: number[];
-  /** Isi kolom NO POL yang bukan nomor polisi (mis. "PJR Jateng VII"). */
-  labelNoPol: { baris: number; nilai: string }[];
   sisaBulanBerbeda: { baris: number; excel: number; dihitung: number }[];
 }
 

@@ -90,22 +90,3 @@ export function jenisKendaraan(v: Cell): JenisKendaraan | null {
 export function kunciPenyedia(nama: string): string {
   return spasi(nama).toUpperCase().replace(/\./g, '').replace(/^PT\s*/, 'PT ');
 }
-
-/** Pola nomor polisi Indonesia, mis. "B 1447 UAJ", "AB 123 CD", "B 9818 SBM". */
-const POLA_NOPOL = /(?:^|[^A-Z0-9])([A-Z]{1,2}) ?(\d{1,4}) ?([A-Z]{1,3})(?=$|[^A-Z0-9])/;
-
-/**
- * Ambil nomor polisi dari isi kolom NO POL.
- * - "B 1447 UAJ" → noPol "B 1447 UAJ"
- * - "1225201-B 1424 AZQ" → noPol "B 1424 AZQ", label "1225201-B 1424 AZQ" (isi asli disimpan)
- * - "PJR Jateng VII" → noPol null, label "PJR Jateng VII"
- */
-export function normalisasiNoPol(v: Cell): { noPol: string | null; label: string | null } {
-  const s = teks(v);
-  if (!s) return { noPol: null, label: null };
-  const besar = s.toUpperCase();
-  const m = besar.match(POLA_NOPOL);
-  if (!m) return { noPol: null, label: s };
-  const noPol = `${m[1]} ${m[2]} ${m[3]}`;
-  return { noPol, label: besar.replace(/\s+/g, '') === noPol.replace(/ /g, '') ? null : s };
-}
