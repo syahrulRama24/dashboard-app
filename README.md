@@ -5,9 +5,14 @@ Dashboard sewa kendaraan operasional (MCS & PJR) yang datanya diimpor dari file 
 yang berjalan **offline** di Chrome/Edge: tidak perlu install, tidak perlu hak admin,
 dan data Excel tidak pernah keluar dari komputer.
 
-## Cara pakai (pengguna)
-1. Unduh `dashboard.html` (dari tab *Actions* → build terbaru → artifact `dashboard-html`).
-2. Klik dua kali file tersebut, lalu klik **Impor Excel** dan pilih file Excel.
+## Cara pakai & berbagi
+**Online:** buka **https://syahrulrama24.github.io/dashboard-app/**, klik **Impor Excel**, pilih file Excel.
+Link ini bisa dibagikan ke siapa saja. Yang dipublikasikan hanya aplikasinya: file Excel tidak pernah
+diunggah, jadi setiap orang perlu mengimpor file Excel miliknya sendiri. Data tersimpan di browser masing-masing.
+Halaman diperbarui otomatis setiap ada perubahan yang di-merge ke `main`.
+
+**Offline:** unduh `dashboard.html` (tab *Actions* → workflow *Build dashboard.html* terbaru → artifact
+`dashboard-html`), klik dua kali, lalu **Impor Excel**.
 
 > Hanya sheet **DB Pivot** yang dibaca. Isi sheet lain, termasuk "GPS DASHCAM", tidak diproses dan tidak disimpan.
 
