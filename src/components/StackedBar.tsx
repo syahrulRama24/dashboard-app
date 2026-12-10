@@ -15,11 +15,19 @@ interface Props {
   tinggi?: number;
   onKlik?: (kunci: string) => void;
   labelSumbu?: string;
+  /** Format angka di tooltip & label total (default: jumlah unit). */
+  format?: (n: number) => string;
+  /** Format ringkas untuk label sumbu nilai. */
+  formatSumbu?: (n: number) => string;
+  /** Batas atas sumbu nilai, untuk menyamakan skala beberapa grafik. */
+  maxNilai?: number;
+  /** Sembunyikan label total di ujung bar (mis. untuk 12 bulan yang rapat). */
+  tanpaLabelTotal?: boolean;
 }
 
 const R = 4;
 
-export default function StackedBar({ rows, horizontal = false, tinggi = 320, onKlik, labelSumbu }: Props) {
+export default function StackedBar({ rows, horizontal = false, tinggi = 320, onKlik, labelSumbu, format = fmtAngka, formatSumbu, maxNilai, tanpaLabelTotal }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const chartRef = useRef<echarts.ECharts | null>(null);
   const klikRef = useRef(onKlik);
@@ -71,11 +79,11 @@ export default function StackedBar({ rows, horizontal = false, tinggi = 320, onK
       silent: true,
       data: data.map(() => 0),
       label: {
-        show: true,
+        show: !tanpaLabelTotal,
         position: horizontal ? ('right' as const) : ('top' as const),
         color: TEKS.utama,
         fontSize: 12,
-        formatter: (p: { dataIndex: number }) => fmtAngka(data[p.dataIndex].total),
+        formatter: (p: { dataIndex: number }) => (data[p.dataIndex].total ? format(data[p.dataIndex].total) : ''),
       },
       tooltip: { show: false },
     };
@@ -91,7 +99,8 @@ export default function StackedBar({ rows, horizontal = false, tinggi = 320, onK
       type: 'value' as const,
       minInterval: 1,
       splitLine: { lineStyle: { color: TEKS.grid } },
-      axisLabel: { color: TEKS.kedua, fontSize: 11 },
+      axisLabel: { color: TEKS.kedua, fontSize: 11, formatter: formatSumbu },
+      max: maxNilai,
       name: labelSumbu,
       nameTextStyle: { color: TEKS.kedua },
     };
@@ -106,8 +115,8 @@ export default function StackedBar({ rows, horizontal = false, tinggi = 320, onK
           formatter: (ps: { dataIndex: number }[]) => {
             const r = data[ps[0].dataIndex];
             const baris = (j: 'MCS' | 'PJR') =>
-              `<div style="display:flex;justify-content:space-between;gap:16px"><span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${WARNA[j]};margin-right:6px"></span>${j}</span><b>${fmtAngka(r[j])}</b></div>`;
-            return `<div style="font-weight:600;margin-bottom:4px">${r.kunci}</div>${baris('MCS')}${baris('PJR')}<div style="display:flex;justify-content:space-between;gap:16px;border-top:1px solid #eee;margin-top:4px;padding-top:4px"><span>Total</span><b>${fmtAngka(r.total)}</b></div>`;
+              `<div style="display:flex;justify-content:space-between;gap:16px"><span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${WARNA[j]};margin-right:6px"></span>${j}</span><b>${format(r[j])}</b></div>`;
+            return `<div style="font-weight:600;margin-bottom:4px">${r.kunci}</div>${baris('MCS')}${baris('PJR')}<div style="display:flex;justify-content:space-between;gap:16px;border-top:1px solid #eee;margin-top:4px;padding-top:4px"><span>Total</span><b>${format(r.total)}</b></div>`;
           },
         },
         xAxis: horizontal ? sumbuNilai : sumbuKategori,
@@ -116,7 +125,7 @@ export default function StackedBar({ rows, horizontal = false, tinggi = 320, onK
       },
       { notMerge: true },
     );
-  }, [rows, horizontal, onKlik, labelSumbu]);
+  }, [rows, horizontal, onKlik, labelSumbu, format, formatSumbu, maxNilai, tanpaLabelTotal]);
 
   return <div ref={ref} style={{ width: '100%', height: tinggi }} role="img" aria-label="Grafik batang bertumpuk MCS dan PJR" />;
 }

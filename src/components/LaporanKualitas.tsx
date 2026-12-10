@@ -43,6 +43,10 @@ export default function LaporanKualitas({ data, onTutup }: Props) {
       <Bagian judul="Nilai rupiah/angka gagal dibaca" jumlah={k.nilaiGagalDibaca.length}>
         <ul>{k.nilaiGagalDibaca.map((n, i) => <li key={i}>Baris {n.baris}, {n.kolom}: "{n.nilai}"</li>)}</ul>
       </Bagian>
+      <Bagian judul="Tagihan janggal (tidak dijumlahkan)" jumlah={k.tagihanJanggal?.length ?? 0}>
+        <p className="muted">Nilai lebih dari 10× harga satuan, kemungkinan nomor dokumen yang terisi di kolom TAGIHAN.</p>
+        <ul>{(k.tagihanJanggal ?? []).map((t, i) => <li key={i}>Baris {t.baris}, {t.bulan}: {t.nilai.toLocaleString('id-ID')}</li>)}</ul>
+      </Bagian>
       <Bagian judul="Sisa bulan di Excel berbeda dengan hitungan hari ini" jumlah={k.sisaBulanBerbeda.length}>
         <ul>{k.sisaBulanBerbeda.map((s) => <li key={s.baris}>Baris {s.baris}: Excel {s.excel} bulan, dihitung {s.dihitung} bulan</li>)}</ul>
       </Bagian>

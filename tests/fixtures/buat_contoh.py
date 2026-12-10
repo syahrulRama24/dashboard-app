@@ -41,7 +41,8 @@ unit(9, 1, "TS Contoh A", PJR, 1, "PT Contoh Satu", "Rp 10,000,000", "11 Bulan",
      datetime(2027, 11, 30), "B 1234 ABC", 2026,
      jan=["001/SP-CONTOH/2024", 10000000, 1000000001, 4000000001, 5000000001, "Rp 10,000,000"])
 unit(10, None, "TS Contoh A", MCS, 1, "PT contoh  satu", "Rp 12.400.000", "11 Bulan",
-     datetime(2027, 11, 30), "1225201-B 1424 AZQ", 2025)
+     datetime(2027, 11, 30), "1225201-B 1424 AZQ", 2025,
+     jan=["001/SP-CONTOH/2024", 12400000, 1000000002, None, None, 1000309094])
 unit(11, 2, "TS Contoh B", MCS, 1, "PT Contoh Dua", "Rp abc", "30 Bulan",
      datetime(2029, 5, 31), "PJR Jatim", 2024)
 unit(12, None, "TS Contoh B", PJR, 1, "PT Contoh Satu", 13000000, "0 Bulan",

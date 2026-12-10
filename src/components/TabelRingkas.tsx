@@ -8,6 +8,7 @@ interface Props {
   judulKunci: string;
   rows: BarisRingkas[];
   namaFile: string;
+  format?: (n: number) => string;
 }
 
 export function unduhCsv(namaFile: string, isi: string) {
@@ -19,7 +20,7 @@ export function unduhCsv(namaFile: string, isi: string) {
   URL.revokeObjectURL(url);
 }
 
-export default function TabelRingkas({ judulKunci, rows, namaFile }: Props) {
+export default function TabelRingkas({ judulKunci, rows, namaFile, format = fmtAngka }: Props) {
   const [urut, setUrut] = useState<{ kolom: Kolom; naik: boolean }>({ kolom: 'total', naik: false });
   const terurut = useMemo(() => {
     const k = urut.kolom;
@@ -56,18 +57,18 @@ export default function TabelRingkas({ judulKunci, rows, namaFile }: Props) {
           {terurut.map((r) => (
             <tr key={r.kunci}>
               <td>{r.kunci}</td>
-              <td className="num">{fmtAngka(r.MCS)}</td>
-              <td className="num">{fmtAngka(r.PJR)}</td>
-              <td className="num">{fmtAngka(r.total)}</td>
+              <td className="num">{format(r.MCS)}</td>
+              <td className="num">{format(r.PJR)}</td>
+              <td className="num">{format(r.total)}</td>
             </tr>
           ))}
         </tbody>
         <tfoot>
           <tr>
             <td>Jumlah</td>
-            <td className="num">{fmtAngka(jumlah.MCS)}</td>
-            <td className="num">{fmtAngka(jumlah.PJR)}</td>
-            <td className="num">{fmtAngka(jumlah.total)}</td>
+            <td className="num">{format(jumlah.MCS)}</td>
+            <td className="num">{format(jumlah.PJR)}</td>
+            <td className="num">{format(jumlah.total)}</td>
           </tr>
         </tfoot>
       </table>
