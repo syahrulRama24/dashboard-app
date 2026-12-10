@@ -61,7 +61,11 @@ export interface LaporanKualitas {
   tagihanJanggal: { baris: number; bulan: Bulan; nilai: number }[];
 }
 
+/** Naikkan bila bentuk DataDashboard berubah, agar data lama di browser diminta impor ulang. */
+export const VERSI_SKEMA = 2;
+
 export interface DataDashboard {
+  versiSkema: number;
   namaFile: string;
   diimporPada: Date;
   units: Unit[];

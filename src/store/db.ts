@@ -1,5 +1,5 @@
 // Simpan data hasil impor di IndexedDB browser agar tetap ada setelah dashboard ditutup.
-import type { DataDashboard } from '../model/types';
+import { VERSI_SKEMA, type DataDashboard } from '../model/types';
 
 const NAMA_DB = 'dashboard-kendaraan';
 const STORE = 'data';
@@ -29,5 +29,11 @@ async function jalankan<T>(mode: IDBTransactionMode, aksi: (s: IDBObjectStore) =
 }
 
 export const simpanData = (data: DataDashboard) => jalankan('readwrite', (s) => s.put(data, KUNCI)).then(() => undefined);
-export const muatData = () => jalankan<DataDashboard | undefined>('readonly', (s) => s.get(KUNCI)).then((d) => d ?? null);
+/** Memuat data tersimpan. `usang` = ada data dari versi aplikasi lama yang formatnya berbeda. */
+export async function muatData(): Promise<{ data: DataDashboard | null; usang: boolean }> {
+  const d = await jalankan<DataDashboard | undefined>('readonly', (s) => s.get(KUNCI));
+  if (!d) return { data: null, usang: false };
+  if (d.versiSkema !== VERSI_SKEMA) return { data: null, usang: true };
+  return { data: d, usang: false };
+}
 export const hapusData = () => jalankan('readwrite', (s) => s.delete(KUNCI)).then(() => undefined);

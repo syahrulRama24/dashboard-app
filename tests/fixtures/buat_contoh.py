@@ -60,3 +60,13 @@ gps["A2"] = "akun-palsu"
 gps["B2"] = "RAHASIA-TEST-123"
 
 wb.save(Path(__file__).with_name("contoh-db-pivot.xlsx"))
+
+# File salah untuk uji pesan error
+salah = openpyxl.Workbook()
+salah.active.title = "Sheet1"
+salah.active["A1"] = "bukan data dashboard"
+salah.save(Path(__file__).with_name("salah-tanpa-db-pivot.xlsx"))
+
+geser = openpyxl.load_workbook(Path(__file__).with_name("contoh-db-pivot.xlsx"))
+geser["DB Pivot"].insert_rows(1, 2)  # header pindah ke baris 10
+geser.save(Path(__file__).with_name("salah-header-bergeser.xlsx"))

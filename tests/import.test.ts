@@ -52,6 +52,16 @@ describe('impor sheet DB Pivot (data contoh palsu)', async () => {
   });
 });
 
-it('menolak file tanpa sheet DB Pivot dengan pesan jelas', async () => {
-  await expect(readWorkbook(new Blob(['bukan excel']), HARI_INI)).rejects.toThrow(/tidak bisa dibaca/);
+const fixture = (nama: string) => new Blob([readFileSync(new URL(`./fixtures/${nama}`, import.meta.url))]);
+
+describe('pesan jelas untuk file yang salah', () => {
+  it('bukan file Excel', async () => {
+    await expect(readWorkbook(new Blob(['bukan excel']), HARI_INI)).rejects.toThrow(/tidak bisa dibaca/);
+  });
+  it('Excel tanpa sheet DB Pivot', async () => {
+    await expect(readWorkbook(fixture('salah-tanpa-db-pivot.xlsx'), HARI_INI)).rejects.toThrow(/Sheet "DB Pivot" tidak ditemukan/);
+  });
+  it('header tidak di baris 8', async () => {
+    await expect(readWorkbook(fixture('salah-header-bergeser.xlsx'), HARI_INI)).rejects.toThrow(/baris 8/);
+  });
 });

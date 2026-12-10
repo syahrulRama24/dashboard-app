@@ -1,5 +1,5 @@
 // Mengubah isi mentah sheet "DB Pivot" menjadi daftar Unit + laporan kualitas data.
-import { BULAN, type DataDashboard, type LaporanKualitas, type ProgresBulanan, type Unit } from '../model/types';
+import { BULAN, VERSI_SKEMA, type DataDashboard, type LaporanKualitas, type ProgresBulanan, type Unit } from '../model/types';
 import {
   angka,
   jenisKendaraan,
@@ -228,5 +228,5 @@ export function mapDbPivot(rows: SheetRows, namaFile: string, hariIni = new Date
   kualitas.noPolDuplikat = [...hitung].filter(([, n]) => n > 1).map(([p]) => p).sort();
 
   kualitas.barisDibaca = units.length;
-  return { namaFile, diimporPada: hariIni, units, kualitas };
+  return { versiSkema: VERSI_SKEMA, namaFile, diimporPada: hariIni, units, kualitas };
 }
