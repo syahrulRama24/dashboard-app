@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { readWorkbook } from '../src/import/readWorkbook';
 import type { DataDashboard } from '../src/model/types';
 
-const HARI_INI = new Date('2026-12-10');
+const HARI_INI = new Date(2026, 11, 10);
 const contoh = () => new Blob([readFileSync(new URL('./fixtures/contoh-db-pivot.xlsx', import.meta.url))]);
 
 describe('impor sheet DB Pivot (data contoh palsu)', async () => {
@@ -42,7 +42,8 @@ describe('impor sheet DB Pivot (data contoh palsu)', async () => {
     expect(d.kualitas.noPolDuplikat).toEqual(['B 1234 ABC']);
     expect(d.units.map((u) => u.noPol)).toEqual(['B 1234 ABC', '1225201-B 1424 AZQ', 'PJR Jatim', 'B 1234 ABC']);
     expect(d.kualitas.nilaiGagalDibaca).toEqual([{ baris: 11, kolom: 'Harga Satuan Kontrak', nilai: 'Rp abc' }]);
-    expect(d.kualitas.sisaBulanBerbeda).toEqual([{ baris: 11, excel: 30, dihitung: 29 }]);
+    expect(d.kualitas.sisaBulanBerbeda).toEqual([]);
+    expect(d.units[2].sisaBulan).toBe(30);
   });
 
   it('tidak membawa isi sheet GPS DASHCAM', () => {

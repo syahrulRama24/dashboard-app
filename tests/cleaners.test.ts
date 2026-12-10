@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bulanPenuh, jenisKendaraan, kunciPenyedia, parseRupiah, parseSisaBulan } from '../src/import/cleaners';
+import { jenisKendaraan, kunciPenyedia, parseRupiah, parseSisaBulan, sisaBulanRumusExcel } from '../src/import/cleaners';
 
 describe('parseRupiah', () => {
   it.each([
@@ -21,12 +21,14 @@ it('parseSisaBulan', () => {
   expect(parseSisaBulan(null)).toBeNull();
 });
 
-it('bulanPenuh seperti DATEDIF "m", minimal 0', () => {
-  const hariIni = new Date('2026-12-10');
-  expect(bulanPenuh(hariIni, new Date('2027-11-30'))).toBe(11);
-  expect(bulanPenuh(hariIni, new Date('2027-12-31'))).toBe(12);
-  expect(bulanPenuh(hariIni, new Date('2026-12-31'))).toBe(0);
-  expect(bulanPenuh(hariIni, new Date('2025-01-01'))).toBe(0);
+it('sisaBulanRumusExcel sama dengan INT((akhir - hari ini)/30)', () => {
+  const hariIni = new Date(2026, 11, 10);
+  expect(sisaBulanRumusExcel(hariIni, new Date('2027-11-30'))).toBe(11);
+  expect(sisaBulanRumusExcel(hariIni, new Date('2027-12-31'))).toBe(12);
+  expect(sisaBulanRumusExcel(hariIni, new Date('2029-05-31'))).toBe(30);
+  expect(sisaBulanRumusExcel(hariIni, new Date('2029-01-31'))).toBe(26);
+  expect(sisaBulanRumusExcel(hariIni, new Date('2026-12-31'))).toBe(0);
+  expect(sisaBulanRumusExcel(hariIni, new Date('2026-11-30'))).toBe(-1);
 });
 
 it('jenisKendaraan', () => {

@@ -27,7 +27,7 @@ export interface Unit {
   nomorKontrak: string;
   awalKontrak: Date | null;
   akhirKontrak: Date | null;
-  /** Dihitung ulang dari akhir kontrak terhadap tanggal impor. */
+  /** Dihitung ulang saat impor dengan rumus Excel: INT((akhir - hari ini)/30). */
   sisaBulan: number | null;
   /** Nilai "SISA BULAN" seperti tertulis di Excel. */
   sisaBulanExcel: number | null;

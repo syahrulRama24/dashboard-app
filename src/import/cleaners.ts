@@ -67,15 +67,14 @@ export function tanggal(v: Cell): Date | null {
 }
 
 /**
- * Jumlah bulan penuh dari `dari` sampai `sampai` (seperti DATEDIF "m" di Excel).
- * Kontrak yang sudah lewat → 0.
+ * Sisa bulan dengan rumus yang sama seperti kolom "SISA BULAN" di Excel:
+ * INT((AKHIR PELAKSANAAN KONTRAK - TODAY()) / 30).
+ * Kontrak yang sudah berakhir menghasilkan angka negatif, sama seperti Excel.
  */
-export function bulanPenuh(dari: Date, sampai: Date): number {
-  const a = { y: dari.getUTCFullYear(), m: dari.getUTCMonth(), d: dari.getUTCDate() };
-  const b = { y: sampai.getUTCFullYear(), m: sampai.getUTCMonth(), d: sampai.getUTCDate() };
-  let n = (b.y - a.y) * 12 + (b.m - a.m);
-  if (b.d < a.d) n -= 1;
-  return Math.max(0, n);
+export function sisaBulanRumusExcel(hariIni: Date, akhir: Date): number {
+  const hari0 = Date.UTC(hariIni.getFullYear(), hariIni.getMonth(), hariIni.getDate());
+  const akhir0 = Date.UTC(akhir.getUTCFullYear(), akhir.getUTCMonth(), akhir.getUTCDate());
+  return Math.floor((akhir0 - hari0) / 86_400_000 / 30);
 }
 
 /** "MCS (Mobile Customer Service)" → "MCS". */

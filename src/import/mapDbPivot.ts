@@ -2,12 +2,12 @@
 import { BULAN, type DataDashboard, type LaporanKualitas, type ProgresBulanan, type Unit } from '../model/types';
 import {
   angka,
-  bulanPenuh,
   jenisKendaraan,
   kunciPenyedia,
   nomorDokumen,
   parseRupiah,
   parseSisaBulan,
+  sisaBulanRumusExcel,
   tanggal,
   teks,
 } from './cleaners';
@@ -140,7 +140,7 @@ export function mapDbPivot(rows: SheetRows, namaFile: string, hariIni = new Date
 
     const akhir = tanggal(sel(r, inti.akhir));
     const sisaExcel = parseSisaBulan(sel(r, inti.sisaBulan));
-    const sisaHitung = akhir ? bulanPenuh(hariIni, akhir) : null;
+    const sisaHitung = akhir ? sisaBulanRumusExcel(hariIni, akhir) : null;
     if (sisaExcel !== null && sisaHitung !== null && sisaExcel !== sisaHitung) {
       kualitas.sisaBulanBerbeda.push({ baris, excel: sisaExcel, dihitung: sisaHitung });
     }
