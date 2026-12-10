@@ -57,6 +57,8 @@ export interface LaporanKualitas {
   /** Nomor baris Excel unit yang kolom PENYEDIA JASA-nya kosong. */
   unitTanpaPenyedia: number[];
   sisaBulanBerbeda: { baris: number; excel: number; dihitung: number }[];
+  /** Tagihan yang jauh di atas harga satuan (kemungkinan nomor dokumen); tidak ikut dijumlahkan. */
+  tagihanJanggal: { baris: number; bulan: Bulan; nilai: number }[];
 }
 
 export interface DataDashboard {

@@ -108,6 +108,7 @@ export function mapDbPivot(rows: SheetRows, namaFile: string, hariIni = new Date
     nilaiGagalDibaca: [],
     unitTanpaPenyedia: [],
     sisaBulanBerbeda: [],
+    tagihanJanggal: [],
   };
   const units: Unit[] = [];
 
@@ -161,6 +162,17 @@ export function mapDbPivot(rows: SheetRows, namaFile: string, hariIni = new Date
       tagihan: uang(`Tagihan ${b.bulan}`, sel(r, b.tagihan)),
     }));
 
+    // Tagihan per unit per bulan wajarnya sekitar harga satuan. Nilai > 10x harga satuan
+    // (atau > Rp 100 jt bila harga kosong) hampir pasti nomor dokumen yang salah kolom.
+    const harga = uang('Harga Satuan Kontrak', sel(r, inti.harga));
+    const batas = harga ? harga * 10 : 100_000_000;
+    for (const p of progres) {
+      if (p.tagihan !== null && p.tagihan > batas) {
+        kualitas.tagihanJanggal.push({ baris, bulan: p.bulan, nilai: p.tagihan });
+        p.tagihan = null;
+      }
+    }
+
     const tahun = angka(sel(r, inti.tahun));
     const persen = angka(sel(r, inti.persenHps));
     units.push({
@@ -179,7 +191,7 @@ export function mapDbPivot(rows: SheetRows, namaFile: string, hariIni = new Date
       penyediaAsli,
       tipeKendaraan: teks(sel(r, inti.tipe)) ?? '',
       tahunKendaraan: tahun !== null && !Number.isNaN(tahun) ? tahun : null,
-      hargaSatuan: uang('Harga Satuan Kontrak', sel(r, inti.harga)),
+      hargaSatuan: harga,
       noPol,
       noLambung: nomorDokumen(sel(r, inti.noLambung)),
       hps: uang('HPS', sel(r, inti.hps)),

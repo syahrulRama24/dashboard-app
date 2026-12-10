@@ -1,5 +1,119 @@
-import Placeholder from '../components/Placeholder';
+import { useMemo, useState } from 'react';
+import { keCsv } from '../analytics/agregasi';
+import { daftarKontrak, kpiKontrak, statusKontrak, timelineAkhir } from '../analytics/kontrak';
+import FilterBar from '../components/FilterBar';
+import KpiCard from '../components/KpiCard';
+import StackedBar from '../components/StackedBar';
+import StatusBadge from '../components/StatusBadge';
+import { unduhCsv } from '../components/TabelRingkas';
+import { fmtAngka } from '../components/warna';
+import { useData } from '../store/DataContext';
+
+const fmtTgl = (d: Date | null) => (d ? d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '–');
+const RENTANG = [
+  { id: '3', label: '≤ 3 bulan', cocok: (s: number) => s <= 3 },
+  { id: '6', label: '≤ 6 bulan', cocok: (s: number) => s <= 6 },
+  { id: '12', label: '≤ 12 bulan', cocok: (s: number) => s <= 12 },
+  { id: 'semua', label: 'Semua', cocok: () => true },
+] as const;
 
 export default function KontrakBerakhir() {
-  return <Placeholder judul="Jadwal Kontrak Berakhir" isi="Timeline akhir kontrak dan daftar kontrak yang berakhir dalam 3, 6, dan 12 bulan." tahap="4" />;
+  const { data, units } = useData();
+  const [rentang, setRentang] = useState<(typeof RENTANG)[number]['id']>('12');
+  const kpi = useMemo(() => kpiKontrak(units), [units]);
+  const timeline = useMemo(() => timelineAkhir(units), [units]);
+  const kontrak = useMemo(() => daftarKontrak(units), [units]);
+  const r = RENTANG.find((x) => x.id === rentang)!;
+  const detail = useMemo(
+    () => units.filter((u) => u.sisaBulan !== null && r.cocok(u.sisaBulan)).sort((a, b) => (a.sisaBulan ?? 0) - (b.sisaBulan ?? 0) || a.ruas.localeCompare(b.ruas)),
+    [units, r],
+  );
+
+  if (!data) return null;
+
+  const ekspor = () =>
+    unduhCsv(
+      `kontrak-berakhir-${rentang}.csv`,
+      keCsv(
+        ['Ruas', 'Jenis', 'Penyedia', 'Nomor kontrak', 'No Pol', 'No Lambung', 'Akhir kontrak', 'Sisa bulan', 'Status'],
+        detail.map((u) => [u.ruas, u.jenis, u.penyedia, u.nomorKontrak, u.noPol ?? '', u.noLambung ?? '', u.akhirKontrak?.toISOString().slice(0, 10) ?? '', u.sisaBulan ?? '', statusKontrak(u.sisaBulan)]),
+      ),
+    );
+
+  return (
+    <div className="halaman">
+      <FilterBar />
+      <div className="kpi-baris">
+        <KpiCard label="Berakhir ≤ 3 bulan" nilai={fmtAngka(kpi.dalam3)} catatan="unit" />
+        <KpiCard label="Berakhir ≤ 6 bulan" nilai={fmtAngka(kpi.dalam6)} catatan="unit" />
+        <KpiCard label="Berakhir ≤ 12 bulan" nilai={fmtAngka(kpi.dalam12)} catatan="unit" />
+        <KpiCard label="Sudah berakhir" nilai={fmtAngka(kpi.berakhir)} catatan="unit, sisa bulan negatif" />
+      </div>
+      {units.length === 0 ? (
+        <div className="notice info">Tidak ada unit yang cocok dengan filter.</div>
+      ) : (
+        <>
+          <section className="kartu">
+            <h3>Jumlah unit per bulan berakhirnya kontrak</h3>
+            <p className="muted kecil">Sisa bulan dihitung dengan rumus Excel INT((akhir − hari ini)/30).</p>
+            <StackedBar rows={timeline} tinggi={300} />
+          </section>
+          <section className="kartu">
+            <h3>Daftar kontrak, urut dari yang paling dekat berakhir</h3>
+            <div className="tabel-wrap tinggi-terbatas">
+              <table className="tabel">
+                <thead>
+                  <tr><th>Status</th><th>Nomor kontrak</th><th>Penyedia</th><th>Ruas</th><th className="num">MCS</th><th className="num">PJR</th><th>Akhir</th><th className="num">Sisa bulan</th></tr>
+                </thead>
+                <tbody>
+                  {kontrak.map((k) => (
+                    <tr key={`${k.nomorKontrak}|${k.penyedia}`}>
+                      <td><StatusBadge status={k.status} /></td>
+                      <td>{k.nomorKontrak}</td>
+                      <td>{k.penyedia}</td>
+                      <td title={k.ruas.join(', ')}>{k.ruas.length === 1 ? k.ruas[0] : `${k.ruas.length} ruas`}</td>
+                      <td className="num">{k.mcs}</td>
+                      <td className="num">{k.pjr}</td>
+                      <td>{fmtTgl(k.akhir)}</td>
+                      <td className="num">{k.sisaBulan ?? '–'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+          <section className="kartu">
+            <div className="kartu-head">
+              <h3>Detail unit yang kontraknya berakhir</h3>
+              <div className="aksi">
+                <div className="segmen" role="group" aria-label="Rentang">
+                  {RENTANG.map((x) => (
+                    <button key={x.id} className={x.id === rentang ? 'active' : ''} onClick={() => setRentang(x.id)}>{x.label}</button>
+                  ))}
+                </div>
+                <button onClick={ekspor}>Ekspor CSV</button>
+              </div>
+            </div>
+            <p className="muted kecil">{detail.length} unit.</p>
+            <div className="tabel-wrap tinggi-terbatas">
+              <table className="tabel">
+                <thead>
+                  <tr><th>Status</th><th>Ruas</th><th>Jenis</th><th>Penyedia</th><th>No Pol</th><th>No Lambung</th><th>Akhir</th><th className="num">Sisa bulan</th></tr>
+                </thead>
+                <tbody>
+                  {detail.map((u) => (
+                    <tr key={u.id}>
+                      <td><StatusBadge status={statusKontrak(u.sisaBulan)} /></td>
+                      <td>{u.ruas}</td><td>{u.jenis}</td><td>{u.penyedia}</td><td>{u.noPol ?? '–'}</td><td>{u.noLambung ?? '–'}</td>
+                      <td>{fmtTgl(u.akhirKontrak)}</td><td className="num">{u.sisaBulan}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </>
+      )}
+    </div>
+  );
 }
