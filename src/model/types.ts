@@ -19,6 +19,7 @@ export interface ProgresBulanan {
 /** Satu baris DB Pivot = satu unit kendaraan. */
 export interface Unit {
   id: string;
+  barisExcel: number;
   ruas: string;
   jenis: JenisKendaraan;
   volume: number;
@@ -26,17 +27,22 @@ export interface Unit {
   nomorKontrak: string;
   awalKontrak: Date | null;
   akhirKontrak: Date | null;
+  /** Dihitung ulang saat impor dengan rumus Excel: INT((akhir - hari ini)/30). */
   sisaBulan: number | null;
+  /** Nilai "SISA BULAN" seperti tertulis di Excel. */
+  sisaBulanExcel: number | null;
   penyedia: string; // sudah dinormalisasi
   penyediaAsli: string; // ejaan asli di Excel
   tipeKendaraan: string;
   tahunKendaraan: number | null;
   hargaSatuan: number | null;
+  /** Teks bebas sesuai isi kolom NO POL. */
   noPol: string | null;
   noLambung: string | null;
   hps: number | null;
   persenHps: number | null;
   progres: ProgresBulanan[];
+  bebanPerRuas: number | null;
   keterangan: string | null;
   status: string | null;
 }
@@ -45,9 +51,12 @@ export interface Unit {
 export interface LaporanKualitas {
   barisDibaca: number;
   barisDilewati: { baris: number; alasan: string }[];
-  penyediaDigabung: { asli: string; menjadi: string }[];
+  penyediaDigabung: { asli: string; menjadi: string; jumlah: number }[];
   noPolDuplikat: string[];
   nilaiGagalDibaca: { baris: number; kolom: string; nilai: string }[];
+  /** Nomor baris Excel unit yang kolom PENYEDIA JASA-nya kosong. */
+  unitTanpaPenyedia: number[];
+  sisaBulanBerbeda: { baris: number; excel: number; dihitung: number }[];
 }
 
 export interface DataDashboard {

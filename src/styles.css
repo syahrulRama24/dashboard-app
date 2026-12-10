@@ -5,9 +5,9 @@
 }
 body { margin: 0; }
 .topbar { display: flex; align-items: center; justify-content: space-between; padding: 12px 24px; background: #fff; border-bottom: 1px solid #e5e7eb; }
-.topbar h1 { font-size: 18px; margin: 0; }
+.topbar h1 { font-size: 18px; margin: 0; white-space: nowrap; margin-right: 16px; }
 button { font: inherit; cursor: pointer; border: 1px solid #d1d5db; background: #fff; border-radius: 6px; padding: 6px 12px; }
-.topbar button { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
+
 .tabs { display: flex; gap: 4px; padding: 8px 24px; background: #fff; border-bottom: 1px solid #e5e7eb; flex-wrap: wrap; }
 .tabs button { border: none; }
 .tabs button.active { background: #e0e7ff; color: #1e3a8a; font-weight: 600; }
@@ -16,3 +16,17 @@ main { padding: 24px; }
 .placeholder h2 { margin-top: 0; }
 .muted { color: #6b7280; }
 .notice { margin: 16px 24px 0; padding: 10px 14px; background: #fef3c7; border: 1px solid #fcd34d; border-radius: 6px; }
+.aksi { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.info-data { color: #4b5563; font-size: 13px; }
+.topbar button.utama { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
+.topbar button:disabled { opacity: 0.6; cursor: wait; }
+.notice.info { margin: 0 0 16px; background: #eff6ff; border-color: #bfdbfe; }
+.laporan { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 16px 24px; margin-bottom: 24px; }
+.laporan-head { display: flex; justify-content: space-between; align-items: center; }
+.laporan h2 { margin: 0; font-size: 18px; }
+.bagian { border-top: 1px solid #f1f5f9; padding: 8px 0; }
+.bagian summary { cursor: pointer; font-weight: 600; }
+.bagian ul { margin: 6px 0; padding-left: 20px; max-height: 220px; overflow: auto; font-size: 14px; }
+.badge { display: inline-block; min-width: 20px; padding: 0 6px; border-radius: 10px; font-size: 12px; text-align: center; margin-left: 6px; }
+.badge.warn { background: #fef3c7; color: #92400e; }
+.badge.ok { background: #dcfce7; color: #166534; }
