@@ -1,0 +1,10 @@
+node_modules/
+dist/
+*.tsbuildinfo
+# Data asli tidak boleh masuk repo (berisi nomor kontrak, nilai kontrak, no pol)
+*.xlsx
+*.xls
+*.xlsm
+*.csv
+!tests/fixtures/**
+.DS_Store

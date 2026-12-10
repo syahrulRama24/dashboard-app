@@ -1,0 +1,18 @@
+:root {
+  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+  color: #1f2937;
+  background: #f5f6f8;
+}
+body { margin: 0; }
+.topbar { display: flex; align-items: center; justify-content: space-between; padding: 12px 24px; background: #fff; border-bottom: 1px solid #e5e7eb; }
+.topbar h1 { font-size: 18px; margin: 0; }
+button { font: inherit; cursor: pointer; border: 1px solid #d1d5db; background: #fff; border-radius: 6px; padding: 6px 12px; }
+.topbar button { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
+.tabs { display: flex; gap: 4px; padding: 8px 24px; background: #fff; border-bottom: 1px solid #e5e7eb; flex-wrap: wrap; }
+.tabs button { border: none; }
+.tabs button.active { background: #e0e7ff; color: #1e3a8a; font-weight: 600; }
+main { padding: 24px; }
+.placeholder { background: #fff; border: 1px dashed #cbd5e1; border-radius: 8px; padding: 24px; }
+.placeholder h2 { margin-top: 0; }
+.muted { color: #6b7280; }
+.notice { margin: 16px 24px 0; padding: 10px 14px; background: #fef3c7; border: 1px solid #fcd34d; border-radius: 6px; }
