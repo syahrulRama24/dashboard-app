@@ -14,3 +14,12 @@ export function fmtRupiahRingkas(n: number) {
 }
 /** Warna status (palet status, selalu disertai ikon + teks). */
 export const STATUS = { kritis: '#dc3c3d', peringatan: '#fbb315', netral: '#9ca3af', baik: '#0aac23' } as const;
+
+/** Status pengadaan berurutan: abu-abu = belum mulai, biru terang → gelap = makin jauh prosesnya. */
+export const WARNA_PENGADAAN = {
+  'Belum PR': '#d1d5db',
+  PR: '#b6d5f8',
+  PO: '#6aabf1',
+  GR: '#2370cd',
+  Tertagih: '#0e3d7e',
+} as const;
