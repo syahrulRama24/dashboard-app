@@ -30,3 +30,34 @@ main { padding: 24px; }
 .badge { display: inline-block; min-width: 20px; padding: 0 6px; border-radius: 10px; font-size: 12px; text-align: center; margin-left: 6px; }
 .badge.warn { background: #fef3c7; color: #92400e; }
 .badge.ok { background: #dcfce7; color: #166534; }
+.halaman { display: flex; flex-direction: column; gap: 16px; }
+.filterbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.segmen { display: inline-flex; border: 1px solid #d1d5db; border-radius: 6px; overflow: hidden; background: #fff; }
+.segmen button { border: none; border-radius: 0; }
+.segmen button.active { background: #1e3a8a; color: #fff; }
+.multipilih { position: relative; }
+.multipilih summary { list-style: none; cursor: pointer; border: 1px solid #d1d5db; background: #fff; border-radius: 6px; padding: 6px 12px; max-width: 280px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.multipilih summary::-webkit-details-marker { display: none; }
+.multipilih summary::after { content: ' ▾'; color: #6b7280; }
+.multipilih-panel { position: absolute; z-index: 10; top: calc(100% + 4px); left: 0; width: 320px; background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.08); padding: 8px; }
+.multipilih-panel input[type=search] { width: 100%; box-sizing: border-box; padding: 6px 8px; border: 1px solid #d1d5db; border-radius: 6px; margin-bottom: 6px; font: inherit; }
+.multipilih-daftar { max-height: 280px; overflow: auto; display: flex; flex-direction: column; }
+.multipilih-daftar label { padding: 4px 6px; border-radius: 4px; cursor: pointer; font-size: 14px; }
+.multipilih-daftar label:hover { background: #f3f4f6; }
+button.link { border: none; background: none; color: #1d4ed8; padding: 6px 4px; }
+.kpi-baris { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.kpi { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 14px 16px; }
+.kpi-label { color: #6b7280; font-size: 13px; }
+.kpi-nilai { font-size: 28px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.kpi-catatan { color: #9ca3af; font-size: 12px; margin-top: 2px; }
+.kartu { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 16px; min-width: 0; }
+.kartu h3 { margin: 0; font-size: 15px; }
+.kecil { font-size: 12px; margin: 2px 0 8px; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px; }
+.tabel-aksi { display: flex; justify-content: flex-end; margin-bottom: 8px; }
+.tabel-wrap { overflow: auto; }
+.tabel { width: 100%; border-collapse: collapse; font-size: 14px; }
+.tabel th { text-align: left; cursor: pointer; user-select: none; color: #374151; border-bottom: 2px solid #e5e7eb; padding: 8px; white-space: nowrap; }
+.tabel td { padding: 6px 8px; border-bottom: 1px solid #f1f5f9; }
+.tabel .num { text-align: right; font-variant-numeric: tabular-nums; }
+.tabel tfoot td { font-weight: 700; border-top: 2px solid #e5e7eb; }

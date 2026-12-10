@@ -4,6 +4,7 @@ import { readWorkbook } from './import/readWorkbook';
 import { hapusData, muatData, simpanData } from './store/db';
 import type { DataDashboard } from './model/types';
 import LaporanKualitas from './components/LaporanKualitas';
+import { DataProvider } from './store/DataContext';
 
 const fmtWaktu = (d: Date) =>
   d.toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -47,6 +48,7 @@ export default function App() {
   const mcs = data?.units.filter((u) => u.jenis === 'MCS').length ?? 0;
 
   return (
+    <DataProvider data={data}>
     <div className="app">
       <header className="topbar">
         <h1>Dashboard Kendaraan MCS &amp; PJR</h1>
@@ -87,5 +89,6 @@ export default function App() {
         <Halaman />
       </main>
     </div>
+    </DataProvider>
   );
 }
