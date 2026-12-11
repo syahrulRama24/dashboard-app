@@ -2,15 +2,16 @@ import { useMemo, useState } from 'react';
 import { keCsv } from '../analytics/agregasi';
 import { STATUS_PENGADAAN, bulanBawaan, funnel, hitungStatus, persen, statusPerBulan, statusPerRuas, unitTertahan } from '../analytics/pengadaan';
 import FilterBar from '../components/FilterBar';
+import Grafik from '../components/Grafik';
+import Kartu from '../components/Kartu';
 import KpiCard from '../components/KpiCard';
+import { opsiArea, opsiFunnel, opsiHeatmap } from '../components/opsiGrafik';
 import PilihBulan from '../components/PilihBulan';
-import StatusBar from '../components/StatusBar';
 import { unduhCsv } from '../components/TabelRingkas';
-import { WARNA_PENGADAAN, fmtAngka } from '../components/warna';
+import { TEMA, WARNA_PENGADAAN, fmtAngka } from '../components/warna';
 import { BULAN } from '../model/types';
 import { useData } from '../store/DataContext';
 
-const SERI = STATUS_PENGADAAN.map((s) => ({ nama: s, warna: WARNA_PENGADAAN[s] }));
 const pct = (n: number) => `${Math.round(n)}%`;
 
 function Pill({ status }: { status: keyof typeof WARNA_PENGADAAN }) {
@@ -33,14 +34,34 @@ export default function ProgresPengadaan() {
   const perRuas = useMemo(() => statusPerRuas(units, b), [units, b]);
   const tertahan = useMemo(() => unitTertahan(units, b), [units, b]);
 
-  const nilaiBulan = useMemo(() => STATUS_PENGADAAN.map((s) => perBulan.map((r) => r[s])), [perBulan]);
-  const tahap = useMemo(
-    () => ({
-      kategori: ['Sudah PR', 'Sudah PO', 'Sudah GR', 'Sudah ditagih'],
-      nilai: [[f.pr, f.po, f.gr, f.tertagih]],
-    }),
-    [f.pr, f.po, f.gr, f.tertagih],
+  const areaBulan = useMemo(
+    () =>
+      opsiArea(
+        [...BULAN],
+        STATUS_PENGADAAN.map((st) => ({ nama: st, warna: WARNA_PENGADAAN[st], nilai: perBulan.map((r) => (r.aktif ? (r[st] / r.aktif) * 100 : null)) })),
+        { bertumpuk: true, persen: true },
+      ),
+    [perBulan],
   );
+  const opsiTahap = useMemo(
+    () =>
+      opsiFunnel(
+        [
+          { nama: 'Unit aktif', nilai: f.aktif, warna: '#9AA5BD' },
+          { nama: 'Sudah PR', nilai: f.pr, warna: TEMA.peach },
+          { nama: 'Sudah PO', nilai: f.po, warna: TEMA.oranye },
+          { nama: 'Sudah GR', nilai: f.gr, warna: TEMA.plum },
+          { nama: 'Sudah ditagih', nilai: f.tertagih, warna: TEMA.navy },
+        ],
+        f.aktif,
+      ),
+    [f.aktif, f.pr, f.po, f.gr, f.tertagih],
+  );
+  const heatRuas = useMemo(() => {
+    const nilai: [number, number, number][] = [];
+    perRuas.forEach((r, y) => STATUS_PENGADAAN.forEach((st, x) => nilai.push([x, y, Math.round((r[st] / r.aktif) * 100)])));
+    return opsiHeatmap([...STATUS_PENGADAAN], perRuas.map((r) => r.ruas), nilai, { maks: 100, format: (n) => `${n}%`, judulNilai: '%' });
+  }, [perRuas]);
 
   if (!data) return null;
   const namaBulan = `${BULAN[b]} 2026`;
@@ -63,11 +84,11 @@ export default function ProgresPengadaan() {
       </div>
       <FilterBar />
       <div className="kpi-baris">
-        <KpiCard label={`Unit aktif ${namaBulan}`} nilai={fmtAngka(f.aktif)} catatan="punya Nilai Kontrak di bulan ini" />
-        <KpiCard label="Sudah PR" nilai={pct(persen(f.pr, f.aktif))} catatan={`${fmtAngka(f.pr)} unit`} />
-        <KpiCard label="Sudah PO" nilai={pct(persen(f.po, f.aktif))} catatan={`${fmtAngka(f.po)} unit`} />
-        <KpiCard label="Sudah GR" nilai={pct(persen(f.gr, f.aktif))} catatan={`${fmtAngka(f.gr)} unit`} />
-        <KpiCard label="Sudah ditagih" nilai={pct(persen(f.tertagih, f.aktif))} catatan={`${fmtAngka(f.tertagih)} unit`} />
+        <KpiCard label={`Unit aktif ${namaBulan}`} nilai={fmtAngka(f.aktif)} catatan="punya Nilai Kontrak di bulan ini" ikon="armada" />
+        <KpiCard label="Sudah PR" nilai={pct(persen(f.pr, f.aktif))} catatan={`${fmtAngka(f.pr)} unit`} ikon="dokumen" />
+        <KpiCard label="Sudah PO" nilai={pct(persen(f.po, f.aktif))} catatan={`${fmtAngka(f.po)} unit`} ikon="dokumen" />
+        <KpiCard label="Sudah GR" nilai={pct(persen(f.gr, f.aktif))} catatan={`${fmtAngka(f.gr)} unit`} ikon="armada" />
+        <KpiCard label="Sudah ditagih" nilai={pct(persen(f.tertagih, f.aktif))} catatan={`${fmtAngka(f.tertagih)} unit`} ikon="tagihan" />
       </div>
 
       {units.length === 0 ? (
@@ -75,39 +96,22 @@ export default function ProgresPengadaan() {
       ) : (
         <>
           <div className="grid-2">
-            <section className="kartu">
-              <h3>Tahap pengadaan, {namaBulan}</h3>
-              <p className="muted kecil">Jumlah unit yang sudah melewati tiap tahap, dari {fmtAngka(f.aktif)} unit aktif.</p>
-              <div className="funnel">
-                {tahap.kategori.map((k, i) => {
-                  const n = tahap.nilai[0][i];
-                  return (
-                    <div className="funnel-baris" key={k}>
-                      <span className="funnel-label">{k}</span>
-                      <div className="funnel-jalur">
-                        <div className="funnel-isi" style={{ width: `${persen(n, f.aktif)}%`, background: WARNA_PENGADAAN[STATUS_PENGADAAN[i + 1]] }} />
-                      </div>
-                      <span className="funnel-nilai">
-                        {fmtAngka(n)} <span className="muted">({pct(persen(n, f.aktif))})</span>
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-            </section>
-            <section className="kartu">
-              <h3>Status pengadaan per bulan, 2026</h3>
-              <p className="muted kecil">Porsi unit aktif per status. Klik bar untuk memilih bulan.</p>
-              <StatusBar kategori={[...BULAN]} seri={SERI} nilai={nilaiBulan} persen tinggi={280} onKlik={setBulan} />
-            </section>
+            <Kartu judul={`Tahap pengadaan, ${namaBulan}`} catatan={`Jumlah unit yang sudah melewati tiap tahap, dari ${fmtAngka(f.aktif)} unit aktif.`}>
+              <Grafik opsi={opsiTahap} tinggi={290} label="Funnel tahap pengadaan" />
+            </Kartu>
+            <Kartu judul="Status pengadaan per bulan, 2026" catatan="Porsi unit aktif per status (100%). Klik titik untuk memilih bulan.">
+              <Grafik opsi={areaBulan} tinggi={290} label="Area bertumpuk status pengadaan per bulan" onKlik={(p) => setBulan(p.dataIndex)} />
+            </Kartu>
           </div>
+          <Kartu judul={`Peta progres per ruas, ${namaBulan}`} catatan="Persen unit aktif di tiap status. Ruas paling tertinggal (persen sudah GR terendah) di atas.">
+            <Grafik
+              opsi={heatRuas}
+              tinggi={Math.max(220, perRuas.length * 22 + 90)}
+              label="Heatmap persen status pengadaan per ruas"
+            />
+          </Kartu>
 
-          <section className="kartu">
-            <div className="kartu-head">
-              <h3>Progres per ruas, {namaBulan}</h3>
-              <button onClick={eksporRuas}>Ekspor CSV</button>
-            </div>
-            <p className="muted kecil">Diurutkan dari ruas yang paling tertinggal (persen unit yang sudah GR terendah).</p>
+          <Kartu judul={`Tabel progres per ruas, ${namaBulan}`} aksi={<button onClick={eksporRuas}>Ekspor CSV</button>} catatan="Diurutkan dari ruas yang paling tertinggal (persen unit yang sudah GR terendah).">
             <div className="tabel-wrap tinggi-terbatas">
               <table className="tabel">
                 <thead>
@@ -134,14 +138,9 @@ export default function ProgresPengadaan() {
                 </tbody>
               </table>
             </div>
-          </section>
+          </Kartu>
 
-          <section className="kartu">
-            <div className="kartu-head">
-              <h3>Unit yang belum sampai GR, {namaBulan}</h3>
-              <button onClick={eksporTertahan}>Ekspor CSV</button>
-            </div>
-            <p className="muted kecil">{tertahan.length} unit.</p>
+          <Kartu judul={`Unit yang belum sampai GR, ${namaBulan}`} aksi={<button onClick={eksporTertahan}>Ekspor CSV</button>} catatan={`${tertahan.length} unit.`}>
             {tertahan.length > 0 && (
               <div className="tabel-wrap tinggi-terbatas">
                 <table className="tabel">
@@ -160,7 +159,7 @@ export default function ProgresPengadaan() {
                 </table>
               </div>
             )}
-          </section>
+          </Kartu>
         </>
       )}
     </div>

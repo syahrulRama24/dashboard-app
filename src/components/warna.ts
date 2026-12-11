@@ -1,6 +1,18 @@
-// Warna seri (palet tervalidasi, slot 1 & 2): MCS biru, PJR oranye. Dipakai di seluruh dashboard.
-export const WARNA = { MCS: '#257de0', PJR: '#f47230' } as const;
-export const TEKS = { utama: '#1f2937', kedua: '#6b7280', grid: '#e5e7eb' } as const;
+/** Palet tema (navy + oranye peach + pink salmon + ungu plum). */
+export const TEMA = {
+  navy: '#1F3460',
+  navyTua: '#172848',
+  oranye: '#F4975F',
+  pink: '#E8607A',
+  plum: '#6E3D6F',
+  peach: '#F8C9AE',
+  biruAbu: '#5B7DB1',
+} as const;
+// Warna seri: MCS navy, PJR oranye peach. Dipakai di seluruh dashboard.
+export const WARNA = { MCS: TEMA.navy, PJR: TEMA.oranye } as const;
+/** Warna kategori (penyedia dll.), urut agar kategori bersebelahan tetap kontras. */
+export const KATEGORI = [TEMA.navy, TEMA.oranye, TEMA.pink, TEMA.plum, TEMA.biruAbu, '#F2B84B', '#B3477A', '#9AA5BD', '#3E8E8A', '#C9A27E'] as const;
+export const TEKS = { utama: '#1F2A44', kedua: '#6B7280', grid: '#E8EAF0' } as const;
 export const fmtAngka = (n: number) => n.toLocaleString('id-ID');
 
 export const fmtRupiah = (n: number) => `Rp ${Math.round(n).toLocaleString('id-ID')}`;
@@ -15,11 +27,11 @@ export function fmtRupiahRingkas(n: number) {
 /** Warna status (palet status, selalu disertai ikon + teks). */
 export const STATUS = { kritis: '#dc3c3d', peringatan: '#fbb315', netral: '#9ca3af', baik: '#0aac23' } as const;
 
-/** Status pengadaan berurutan: abu-abu = belum mulai, biru terang → gelap = makin jauh prosesnya. */
+/** Status pengadaan berurutan: abu-abu = belum mulai, peach terang → navy gelap = makin jauh prosesnya. */
 export const WARNA_PENGADAAN = {
-  'Belum PR': '#d1d5db',
-  PR: '#b6d5f8',
-  PO: '#6aabf1',
-  GR: '#2370cd',
-  Tertagih: '#0e3d7e',
+  'Belum PR': '#D5D8E0',
+  PR: '#F8C9AE',
+  PO: '#F4975F',
+  GR: '#6E3D6F',
+  Tertagih: '#1F3460',
 } as const;

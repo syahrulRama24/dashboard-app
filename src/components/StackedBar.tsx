@@ -5,6 +5,7 @@ import { GridComponent, LegendComponent, TooltipComponent } from 'echarts/compon
 import { SVGRenderer } from 'echarts/renderers';
 import type { BarisRingkas } from '../analytics/agregasi';
 import { TEKS, WARNA, fmtAngka } from './warna';
+import { FONT } from './Grafik';
 
 echarts.use([BarChart, GridComponent, LegendComponent, TooltipComponent, SVGRenderer]);
 
@@ -23,11 +24,13 @@ interface Props {
   maxNilai?: number;
   /** Sembunyikan label total di ujung bar (mis. untuk 12 bulan yang rapat). */
   tanpaLabelTotal?: boolean;
+  /** Kolom berdampingan (MCS & PJR bersebelahan), bukan bertumpuk. */
+  berkelompok?: boolean;
 }
 
 const R = 4;
 
-export default function StackedBar({ rows, horizontal = false, tinggi = 320, onKlik, labelSumbu, format = fmtAngka, formatSumbu, maxNilai, tanpaLabelTotal }: Props) {
+export default function StackedBar({ rows, horizontal = false, tinggi = 320, onKlik, labelSumbu, format = fmtAngka, formatSumbu, maxNilai, tanpaLabelTotal, berkelompok = false }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const chartRef = useRef<echarts.ECharts | null>(null);
   const klikRef = useRef(onKlik);
@@ -56,9 +59,10 @@ export default function StackedBar({ rows, horizontal = false, tinggi = 320, onK
     const seri = (['MCS', 'PJR'] as const).map((j) => ({
       name: j,
       type: 'bar' as const,
-      stack: 'unit',
+      stack: berkelompok ? undefined : 'unit',
       itemStyle: { color: WARNA[j] },
-      barMaxWidth: horizontal ? 18 : 36,
+      barMaxWidth: horizontal ? 18 : berkelompok ? 22 : 36,
+      barGap: '15%',
       cursor: onKlik ? 'pointer' : 'default',
       emphasis: { focus: 'none' as const },
       data: data.map((r) => ({
@@ -67,7 +71,7 @@ export default function StackedBar({ rows, horizontal = false, tinggi = 320, onK
           color: WARNA[j],
           borderColor: '#fff',
           borderWidth: 1,
-          borderRadius: j === 'PJR' || r.PJR === 0 ? ujung : 0,
+          borderRadius: berkelompok || j === 'PJR' || r.PJR === 0 ? ujung : 0,
         },
       })),
     }));
@@ -92,13 +96,13 @@ export default function StackedBar({ rows, horizontal = false, tinggi = 320, onK
       data: kategori,
       axisTick: { show: false },
       axisLine: { lineStyle: { color: TEKS.grid } },
-      axisLabel: { color: TEKS.kedua, fontSize: 12, width: horizontal ? 220 : undefined, overflow: 'truncate' as const },
+      axisLabel: { color: TEKS.kedua, fontSize: 12, width: horizontal ? 215 : undefined, overflow: 'truncate' as const },
       triggerEvent: !!onKlik,
     };
     const sumbuNilai = {
       type: 'value' as const,
       minInterval: 1,
-      splitLine: { lineStyle: { color: TEKS.grid } },
+      splitLine: { lineStyle: { color: TEKS.grid, type: 'dashed' as const } },
       axisLabel: { color: TEKS.kedua, fontSize: 11, formatter: formatSumbu },
       max: maxNilai,
       name: labelSumbu,
@@ -107,8 +111,10 @@ export default function StackedBar({ rows, horizontal = false, tinggi = 320, onK
     chart.setOption(
       {
         animationDuration: 300,
-        grid: { left: 8, right: horizontal ? 40 : 16, top: 36, bottom: 8, containLabel: true },
+        // Horizontal: ruang label kategori ditetapkan agar nama panjang terpotong rapi, bukan terpotong di tepi kiri.
+        grid: horizontal ? { left: 230, right: 40, top: 36, bottom: 24 } : { left: 8, right: 16, top: 36, bottom: 8, containLabel: true },
         legend: { top: 0, left: 0, icon: 'roundRect', itemWidth: 12, itemHeight: 12, textStyle: { color: TEKS.utama }, data: ['MCS', 'PJR'] },
+        textStyle: { fontFamily: FONT },
         tooltip: {
           trigger: 'axis',
           axisPointer: { type: 'shadow', shadowStyle: { color: 'rgba(0,0,0,0.04)' } },
@@ -121,11 +127,11 @@ export default function StackedBar({ rows, horizontal = false, tinggi = 320, onK
         },
         xAxis: horizontal ? sumbuNilai : sumbuKategori,
         yAxis: horizontal ? sumbuKategori : sumbuNilai,
-        series: [...seri, total],
+        series: berkelompok ? seri : [...seri, total],
       },
       { notMerge: true },
     );
-  }, [rows, horizontal, onKlik, labelSumbu, format, formatSumbu, maxNilai, tanpaLabelTotal]);
+  }, [rows, horizontal, onKlik, labelSumbu, format, formatSumbu, maxNilai, tanpaLabelTotal, berkelompok]);
 
   return <div ref={ref} style={{ width: '100%', height: tinggi }} role="img" aria-label="Grafik batang bertumpuk MCS dan PJR" />;
 }

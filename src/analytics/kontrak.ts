@@ -72,3 +72,53 @@ export function daftarKontrak(units: Unit[]): BarisKontrak[] {
   for (const b of hasil) b.status = statusKontrak(b.sisaBulan);
   return hasil.sort((a, b) => (a.sisaBulan ?? 1e9) - (b.sisaBulan ?? 1e9) || a.nomorKontrak.localeCompare(b.nomorKontrak));
 }
+
+const indeksBulan = (d: Date) => d.getUTCFullYear() * 12 + d.getUTCMonth();
+const labelIndeks = (i: number) => `${NAMA_BULAN[i % 12]} ${Math.floor(i / 12)}`;
+
+/** Seperti timelineAkhir, tetapi bulan tanpa kontrak berakhir ikut diisi 0 (untuk grafik garis). */
+export function timelineAkhirKontinu(units: Unit[]): BarisRingkas[] {
+  const ada = units.filter((u) => u.akhirKontrak);
+  if (ada.length === 0) return [];
+  const idx = ada.map((u) => indeksBulan(u.akhirKontrak!));
+  const awal = Math.min(...idx);
+  const akhir = Math.max(...idx);
+  const hasil: BarisRingkas[] = [];
+  for (let i = awal; i <= akhir; i++) hasil.push({ kunci: labelIndeks(i), MCS: 0, PJR: 0, total: 0 });
+  for (const u of ada) {
+    const b = hasil[indeksBulan(u.akhirKontrak!) - awal];
+    b[u.jenis] += u.volume;
+    b.total += u.volume;
+  }
+  return hasil;
+}
+
+/** Jumlah unit per ruas × kuartal akhir kontrak (mis. "K1 2026"), untuk heatmap. */
+export function ruasPerKuartalAkhir(units: Unit[]) {
+  const ada = units.filter((u) => u.akhirKontrak);
+  const kIdx = (d: Date) => d.getUTCFullYear() * 4 + Math.floor(d.getUTCMonth() / 3);
+  if (ada.length === 0) return { kolom: [] as string[], ruas: [] as string[], nilai: [] as [number, number, number][] };
+  const ks = ada.map((u) => kIdx(u.akhirKontrak!));
+  const awal = Math.min(...ks);
+  const akhir = Math.max(...ks);
+  const kolom: string[] = [];
+  for (let k = awal; k <= akhir; k++) kolom.push(`K${(k % 4) + 1} ${Math.floor(k / 4)}`);
+  const peta = new Map<string, number[]>();
+  for (const u of ada) {
+    const arr = peta.get(u.ruas) ?? new Array(kolom.length).fill(0);
+    arr[kIdx(u.akhirKontrak!) - awal] += u.volume;
+    peta.set(u.ruas, arr);
+  }
+  // Ruas yang kontraknya paling cepat berakhir di atas.
+  const ruas = [...peta.keys()].sort((a, b) => {
+    const pa = peta.get(a)!.findIndex((n) => n > 0);
+    const pb = peta.get(b)!.findIndex((n) => n > 0);
+    return pa - pb || a.localeCompare(b, 'id');
+  });
+  const nilai: [number, number, number][] = [];
+  ruas.forEach((r, y) => peta.get(r)!.forEach((n, x) => nilai.push([x, y, n])));
+  return { kolom, ruas, nilai };
+}
+
+/** Label bulan "hari ini" dalam format timeline (mis. "Des 2026"). */
+export const labelBulanIni = (hariIni = new Date()) => `${NAMA_BULAN[hariIni.getMonth()]} ${hariIni.getFullYear()}`;

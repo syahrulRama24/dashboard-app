@@ -13,7 +13,11 @@ import { keCsv } from '../analytics/agregasi';
 import { statusKontrak } from '../analytics/kontrak';
 import { bulanBawaan, statusPengadaan } from '../analytics/pengadaan';
 import FilterBar from '../components/FilterBar';
+import Grafik from '../components/Grafik';
+import Kartu from '../components/Kartu';
 import PilihBulan from '../components/PilihBulan';
+import { opsiGaugeSisa, opsiTanggaStatus } from '../components/opsiGrafik';
+import { STATUS_PENGADAAN } from '../analytics/pengadaan';
 import StatusBadge from '../components/StatusBadge';
 import { unduhCsv } from '../components/TabelRingkas';
 import { WARNA_PENGADAAN, fmtRupiah } from '../components/warna';
@@ -53,12 +57,27 @@ function PanelDetail({ u, onTutup }: { u: Unit; onTutup: () => void }) {
     ['Status', u.status ?? '–'],
     ['Baris di Excel', `DB Pivot baris ${u.barisExcel}`],
   ];
+  const level = u.progres.map((p) => {
+    const s = statusPengadaan(p);
+    return s === 'Tidak aktif' ? null : STATUS_PENGADAAN.indexOf(s);
+  });
   return (
     <div className="panel-latar" onClick={onTutup}>
       <aside className="panel" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Detail unit">
-        <div className="kartu-head">
+        <div className="panel-atas">
           <h3>{u.noPol ?? u.noLambung ?? `Unit baris ${u.barisExcel}`}</h3>
           <button onClick={onTutup}>Tutup</button>
+        </div>
+        <div className="panel-isi">
+        <div className="panel-grafik">
+          <div className="kotak">
+            <div className="kotak-judul">Sisa bulan kontrak</div>
+            {u.sisaBulan === null ? <p className="muted">Tanpa tanggal akhir.</p> : <Grafik opsi={opsiGaugeSisa(u.sisaBulan)} tinggi={150} label={`Gauge sisa ${u.sisaBulan} bulan`} />}
+          </div>
+          <div className="kotak">
+            <div className="kotak-judul">Status pengadaan Jan–Des 2026</div>
+            <Grafik opsi={opsiTanggaStatus([...BULAN], level, [...STATUS_PENGADAAN])} tinggi={150} label="Garis status pengadaan 12 bulan" />
+          </div>
         </div>
         <dl className="detail-dl">
           {baris.map(([k, v]) => (
@@ -84,14 +103,14 @@ function PanelDetail({ u, onTutup }: { u: Unit; onTutup: () => void }) {
             </tbody>
           </table>
         </div>
+        </div>
       </aside>
     </div>
   );
 }
 
 export default function DetailUnit() {
-  const { data, units } = useData();
-  const [cari, setCari] = useState('');
+  const { data, units, cari, setCari } = useData();
   const [sorting, setSorting] = useState<SortingState>([]);
   const [bulan, setBulan] = useState<number | null>(null);
   const [terpilih, setTerpilih] = useState<Unit | null>(null);
@@ -153,13 +172,12 @@ export default function DetailUnit() {
   return (
     <div className="halaman">
       <FilterBar />
-      <section className="kartu">
+      <Kartu judul="Daftar unit" aksi={<button onClick={ekspor}>Ekspor CSV</button>}>
         <div className="kartu-head">
           <div className="aksi kiri">
             <input className="cari" type="search" placeholder="Cari no pol, no lambung, ruas, nomor kontrak…" value={cari} onChange={(e) => setCari(e.target.value)} />
             <PilihBulan bulan={b} onUbah={setBulan} />
           </div>
-          <button onClick={ekspor}>Ekspor CSV</button>
         </div>
         <p className="muted kecil">{hasil} unit. Klik baris untuk melihat detail dan riwayat 12 bulan.</p>
         <div className="tabel-wrap">
@@ -194,7 +212,7 @@ export default function DetailUnit() {
             {[25, 50, 100, 500].map((n) => <option key={n} value={n}>{n} per halaman</option>)}
           </select>
         </div>
-      </section>
+      </Kartu>
       {terpilih && <PanelDetail u={terpilih} onTutup={() => setTerpilih(null)} />}
     </div>
   );

@@ -9,16 +9,19 @@ interface Nilai {
   filter: Filter;
   setFilter: (f: Filter) => void;
   opsi: ReturnType<typeof opsiFilter>;
+  /** Kata kunci pencarian unit (kotak cari di top bar & halaman Detail Unit). */
+  cari: string;
+  setCari: (s: string) => void;
 }
 
 const Ctx = createContext<Nilai | null>(null);
 
-export function DataProvider({ data, children }: { data: DataDashboard | null; children: ReactNode }) {
+export function DataProvider({ data, cari, setCari, children }: { data: DataDashboard | null; cari: string; setCari: (s: string) => void; children: ReactNode }) {
   const [filter, setFilter] = useState<Filter>(FILTER_KOSONG);
   const nilai = useMemo<Nilai>(() => {
     const semua = data?.units ?? [];
-    return { data, units: terapkanFilter(semua, filter), filter, setFilter, opsi: opsiFilter(semua) };
-  }, [data, filter]);
+    return { data, units: terapkanFilter(semua, filter), filter, setFilter, opsi: opsiFilter(semua), cari, setCari };
+  }, [data, filter, cari, setCari]);
   return <Ctx.Provider value={nilai}>{children}</Ctx.Provider>;
 }
 

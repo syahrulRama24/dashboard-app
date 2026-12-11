@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { biayaPer, kpiBiaya, perBulan, sebaranHarga, unitDenganHps } from '../src/analytics/biaya';
-import { daftarKontrak, kpiKontrak, statusKontrak, timelineAkhir } from '../src/analytics/kontrak';
+import { daftarKontrak, kpiKontrak, ruasPerKuartalAkhir, statusKontrak, timelineAkhir, timelineAkhirKontinu } from '../src/analytics/kontrak';
 import { readWorkbook } from '../src/import/readWorkbook';
 
 const blob = () => new Blob([readFileSync(new URL('./fixtures/contoh-db-pivot.xlsx', import.meta.url))]);
@@ -50,6 +50,24 @@ describe('biaya & kontrak (data contoh palsu)', async () => {
 
   it('timeline akhir kontrak kronologis', () => {
     expect(timelineAkhir(units).map((r) => [r.kunci, r.total])).toEqual([['Des 2026', 1], ['Nov 2027', 2], ['Mei 2029', 1]]);
+  });
+
+  it('timeline kontinu mengisi bulan kosong dengan 0', () => {
+    const t = timelineAkhirKontinu(units);
+    expect(t[0].kunci).toBe('Des 2026');
+    expect(t.at(-1)!.kunci).toBe('Mei 2029');
+    expect(t).toHaveLength(30);
+    expect(t.reduce((s, r) => s + r.total, 0)).toBe(4);
+    expect(t.find((r) => r.kunci === 'Nov 2027')!.total).toBe(2);
+    expect(t.find((r) => r.kunci === 'Jan 2027')!.total).toBe(0);
+  });
+
+  it('heatmap ruas × kuartal akhir kontrak', () => {
+    const p = ruasPerKuartalAkhir(units);
+    expect(p.kolom[0]).toBe('K4 2026');
+    expect(p.kolom.at(-1)).toBe('K2 2029');
+    expect(p.nilai.reduce((s, n) => s + n[2], 0)).toBe(4);
+    expect(p.ruas).toHaveLength(2);
   });
 
   it('daftar kontrak dikelompokkan per nomor + penyedia, urut sisa bulan', () => {
