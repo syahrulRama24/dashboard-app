@@ -33,18 +33,20 @@ test('impor, lima halaman, filter lintas halaman, simpan & hapus', async ({ page
   await page.locator('.segmen').getByRole('button', { name: 'MCS' }).click();
   await expect(page.locator('.kpi-nilai').first()).toHaveText('2');
 
-  await page.locator('.tabs').getByRole('button', { name: 'Biaya Sewa' }).click();
+  await page.locator('.menu').getByRole('button', { name: 'Biaya Sewa' }).click();
   await expect(page.locator('.kpi-nilai').first()).toHaveText('Rp 12,4 jt');
 
-  await page.locator('.tabs').getByRole('button', { name: 'Jadwal Kontrak Berakhir' }).click();
+  await page.locator('.menu').getByRole('button', { name: 'Jadwal Kontrak Berakhir' }).click();
   await expect(page.locator('.kpi-nilai').nth(2)).toHaveText('1'); // ≤ 12 bulan, MCS saja
 
   await page.getByRole('button', { name: 'Reset filter' }).click();
-  await page.locator('.tabs').getByRole('button', { name: 'Progres Pengadaan' }).click();
+  await page.locator('.menu').getByRole('button', { name: 'Progres Pengadaan' }).click();
   await expect(page.locator('.kpi-nilai').first()).toHaveText('2'); // unit aktif Jan
 
-  await page.locator('.tabs').getByRole('button', { name: 'Detail Unit' }).click();
-  await page.getByPlaceholder(/Cari no pol/).fill('B 1234');
+  // Kotak cari di top bar langsung membuka Detail Unit dengan kata kunci yang sama.
+  await page.locator('.cari-global input').fill('B 1234');
+  await expect(page.locator('.topbar h1')).toHaveText('Detail Unit');
+  await expect(page.locator('main input.cari')).toHaveValue('B 1234');
   await expect(page.locator('tr.baris-klik')).toHaveCount(2);
   await page.locator('tr.baris-klik').first().click();
   await expect(page.getByRole('dialog')).toContainText('Riwayat 2026');

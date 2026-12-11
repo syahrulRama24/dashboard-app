@@ -27,13 +27,14 @@ data terakhir langsung tampil. Setiap orang yang membuka link/file perlu mengimp
 ## Isi halaman
 | Halaman | Isi |
 |---|---|
-| **Ringkasan Armada** | Total unit, MCS/PJR, jumlah ruas & penyedia; grafik unit per penyedia, per tahun kendaraan, per ruas; tabel per ruas. |
-| **Biaya Sewa** | Biaya sewa per bulan (harga satuan × unit), rata-rata harga, nilai kontrak & tagihan per bulan, biaya per penyedia/ruas, sebaran harga, harga vs HPS. |
-| **Jadwal Kontrak Berakhir** | Jumlah unit yang kontraknya berakhir ≤ 3/6/12 bulan, timeline akhir kontrak, daftar kontrak dengan status. |
-| **Progres Pengadaan** | Per bulan: berapa unit sudah PR, PO, GR, dan ditagih; progres per bulan; ruas yang tertinggal; daftar unit yang belum sampai GR. |
-| **Detail Unit** | Tabel semua unit (cari, urutkan, ekspor). Klik baris untuk detail + riwayat 12 bulan + nomor baris di Excel. |
+| **Ringkasan Armada** | Total unit, MCS/PJR, jumlah ruas & penyedia; donut komposisi MCS/PJR, batang unit per penyedia, kolom per tahun kendaraan, treemap unit per ruas; tabel per ruas. |
+| **Biaya Sewa** | Biaya sewa per bulan (harga satuan × unit), rata-rata harga; grafik kombinasi nilai kontrak (batang) + tagihan (garis), area kumulatif, donut porsi per penyedia, sebaran harga, treemap biaya per ruas, scatter harga vs HPS. |
+| **Jadwal Kontrak Berakhir** | Jumlah unit yang kontraknya berakhir ≤ 3/6/12 bulan, area timeline akhir kontrak, heatmap ruas × kuartal berakhir, daftar kontrak dengan status. |
+| **Progres Pengadaan** | Per bulan: funnel PR → PO → GR → ditagih, area 100% status per bulan, heatmap progres per ruas, daftar unit yang belum sampai GR. |
+| **Detail Unit** | Tabel semua unit (cari, urutkan, ekspor). Klik baris untuk detail, gauge sisa bulan kontrak, garis status pengadaan 12 bulan, dan nomor baris di Excel. |
 
-**Filter** di atas halaman (Jenis, Ruas, Penyedia, Tahun) berlaku di semua halaman. Klik bar di grafik juga memfilter.
+Menu halaman ada di **sidebar kiri** (di layar kecil buka lewat tombol ☰). **Kotak cari** di bar atas langsung membuka Detail Unit.
+**Filter** di atas halaman (Jenis, Ruas, Penyedia, Tahun) berlaku di semua halaman. Klik bar/potongan/kotak di grafik juga memfilter.
 Semua tabel bisa diekspor ke **CSV** (langsung terbuka rapi di Excel).
 
 ### Arti angka & status

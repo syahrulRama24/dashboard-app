@@ -1,12 +1,14 @@
 import { useMemo, useState } from 'react';
 import { keCsv } from '../analytics/agregasi';
-import { daftarKontrak, kpiKontrak, statusKontrak, timelineAkhir } from '../analytics/kontrak';
+import { daftarKontrak, kpiKontrak, labelBulanIni, ruasPerKuartalAkhir, statusKontrak, timelineAkhirKontinu } from '../analytics/kontrak';
 import FilterBar from '../components/FilterBar';
+import Grafik from '../components/Grafik';
+import Kartu from '../components/Kartu';
 import KpiCard from '../components/KpiCard';
-import StackedBar from '../components/StackedBar';
+import { opsiArea, opsiHeatmap } from '../components/opsiGrafik';
 import StatusBadge from '../components/StatusBadge';
 import { unduhCsv } from '../components/TabelRingkas';
-import { fmtAngka } from '../components/warna';
+import { WARNA, fmtAngka } from '../components/warna';
 import { useData } from '../store/DataContext';
 
 const fmtTgl = (d: Date | null) => (d ? d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '–');
@@ -21,7 +23,18 @@ export default function KontrakBerakhir() {
   const { data, units } = useData();
   const [rentang, setRentang] = useState<(typeof RENTANG)[number]['id']>('12');
   const kpi = useMemo(() => kpiKontrak(units), [units]);
-  const timeline = useMemo(() => timelineAkhir(units), [units]);
+  const timeline = useMemo(() => timelineAkhirKontinu(units), [units]);
+  const area = useMemo(() => {
+    const bulanIni = labelBulanIni();
+    const kat = timeline.map((r) => r.kunci);
+    return opsiArea(
+      kat,
+      (['MCS', 'PJR'] as const).map((j) => ({ nama: j, nilai: timeline.map((r) => r[j]), warna: WARNA[j] })),
+      { bertumpuk: true, penanda: kat.includes(bulanIni) ? { kategori: bulanIni, label: 'Bulan ini' } : undefined },
+    );
+  }, [timeline]);
+  const peta = useMemo(() => ruasPerKuartalAkhir(units), [units]);
+  const heatmap = useMemo(() => opsiHeatmap(peta.kolom, peta.ruas, peta.nilai), [peta]);
   const kontrak = useMemo(() => daftarKontrak(units), [units]);
   const r = RENTANG.find((x) => x.id === rentang)!;
   const detail = useMemo(
@@ -44,22 +57,22 @@ export default function KontrakBerakhir() {
     <div className="halaman">
       <FilterBar />
       <div className="kpi-baris">
-        <KpiCard label="Berakhir ≤ 3 bulan" nilai={fmtAngka(kpi.dalam3)} catatan="unit" />
-        <KpiCard label="Berakhir ≤ 6 bulan" nilai={fmtAngka(kpi.dalam6)} catatan="unit" />
-        <KpiCard label="Berakhir ≤ 12 bulan" nilai={fmtAngka(kpi.dalam12)} catatan="unit" />
-        <KpiCard label="Sudah berakhir" nilai={fmtAngka(kpi.berakhir)} catatan="unit, sisa bulan negatif" />
+        <KpiCard label="Berakhir ≤ 3 bulan" nilai={fmtAngka(kpi.dalam3)} catatan="unit, segera perpanjang" ikon="peringatan" />
+        <KpiCard label="Berakhir ≤ 6 bulan" nilai={fmtAngka(kpi.dalam6)} catatan="unit" ikon="kalender" />
+        <KpiCard label="Berakhir ≤ 12 bulan" nilai={fmtAngka(kpi.dalam12)} catatan="unit" ikon="kalender" />
+        <KpiCard label="Sudah berakhir" nilai={fmtAngka(kpi.berakhir)} catatan="unit, sisa bulan negatif" ikon="dokumen" />
       </div>
       {units.length === 0 ? (
         <div className="notice info">Tidak ada unit yang cocok dengan filter.</div>
       ) : (
         <>
-          <section className="kartu">
-            <h3>Jumlah unit per bulan berakhirnya kontrak</h3>
-            <p className="muted kecil">Sisa bulan dihitung dengan rumus Excel INT((akhir − hari ini)/30).</p>
-            <StackedBar rows={timeline} tinggi={300} />
-          </section>
-          <section className="kartu">
-            <h3>Daftar kontrak, urut dari yang paling dekat berakhir</h3>
+          <Kartu judul="Jumlah unit per bulan berakhirnya kontrak" catatan="Area bertumpuk MCS + PJR. Sisa bulan dihitung dengan rumus Excel INT((akhir − hari ini)/30).">
+            <Grafik opsi={area} tinggi={300} label="Grafik area jumlah unit per bulan akhir kontrak" />
+          </Kartu>
+          <Kartu judul="Peta ruas × kuartal berakhirnya kontrak" catatan="Makin gelap = makin banyak unit yang kontraknya berakhir di kuartal itu. Ruas yang paling cepat berakhir di atas.">
+            <Grafik opsi={heatmap} tinggi={Math.max(240, peta.ruas.length * 22 + 90)} label="Heatmap ruas terhadap kuartal akhir kontrak" />
+          </Kartu>
+          <Kartu judul="Daftar kontrak, urut dari yang paling dekat berakhir">
             <div className="tabel-wrap tinggi-terbatas">
               <table className="tabel">
                 <thead>
@@ -81,20 +94,21 @@ export default function KontrakBerakhir() {
                 </tbody>
               </table>
             </div>
-          </section>
-          <section className="kartu">
-            <div className="kartu-head">
-              <h3>Detail unit yang kontraknya berakhir</h3>
-              <div className="aksi">
+          </Kartu>
+          <Kartu
+            judul="Detail unit yang kontraknya berakhir"
+            catatan={`${detail.length} unit.`}
+            aksi={
+              <>
                 <div className="segmen" role="group" aria-label="Rentang">
                   {RENTANG.map((x) => (
                     <button key={x.id} className={x.id === rentang ? 'active' : ''} onClick={() => setRentang(x.id)}>{x.label}</button>
                   ))}
                 </div>
                 <button onClick={ekspor}>Ekspor CSV</button>
-              </div>
-            </div>
-            <p className="muted kecil">{detail.length} unit.</p>
+              </>
+            }
+          >
             <div className="tabel-wrap tinggi-terbatas">
               <table className="tabel">
                 <thead>
@@ -111,7 +125,7 @@ export default function KontrakBerakhir() {
                 </tbody>
               </table>
             </div>
-          </section>
+          </Kartu>
         </>
       )}
     </div>
